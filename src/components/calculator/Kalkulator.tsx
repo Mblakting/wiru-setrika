@@ -7,13 +7,16 @@ import { doneAt } from "@/lib/schedule";
 import { durationLabel, qtyLabel, rupiah, waktu } from "@/lib/format";
 import { feeLabel, orderMessage, waLink } from "@/lib/wa";
 import type { Outlet } from "@/lib/supabase/public";
+import { BookingForm, type Draft } from "./BookingForm";
 
 const press = "text-[.9375rem] font-medium transition-[color,background-color,scale] duration-120 ease-out-soft active:scale-[.98] active:duration-80";
 const icon = { size: 18, strokeWidth: 1.5, "aria-hidden": true } as const;
 const square = `grid size-11 shrink-0 place-items-center hover:bg-sunken ${press}`;
 const categories = [["kiloan", "Kiloan"], ["express", "Express"], ["satuan", "Satuan"]] as const;
 const parse = (v: string) => Number((v || "x").replace(",", "."));
-export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Service[] }) {
+export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; services: Service[]; booking: boolean }) {
+  // langkah 2 di panel yang sama; isian nota tetap tersimpan saat kembali
+  const [draft, setDraft] = useState<Draft | null>(null);
   const priced = services.filter((s) => s.price !== null);
   const first = (s: Service) => String(s.min_qty);
   const [qty, setQty] = useState<Record<string, string>>(() => (priced[0] ? { [priced[0].slug]: first(priced[0]) } : {}));
@@ -58,11 +61,13 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
   const done = now && result.hours !== null ? doneAt(now, result.hours, outlet) : null;
   const doneText = done ? waktu(done) : null;
   const needKm = method === "antar_jemput" && (km === null || kmInvalid);
-  const message = result.total === null ? "" : orderMessage({
+  const order = result.total === null ? null : {
     brand: outlet.brand_name,
     lines: result.lines.map((l) => ({ name: l.service.name, qty: l.billed!, unit: l.service.unit, subtotal: l.subtotal! })),
     method, km, fee: result.fee, total: result.total, done: doneText,
-  });
+  };
+  const message = order ? orderMessage(order) : "";
+  const startBooking = () => order && setDraft({ items: result.lines.map((l) => ({ serviceId: l.service.id, qty: l.billed! })), method, distanceKm: km, order });
   const set = (slug: string, v: string) => {
     setNow(new Date());
     setQty((q) => ({ ...q, [slug]: v }));
@@ -79,7 +84,7 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
       <section className="mx-auto grid max-w-[1152px] gap-8 px-4 pt-6 pb-12 md:px-8 md:pb-16 lg:grid-cols-[7fr_5fr] lg:gap-12 xl:px-0 xl:pt-16 xl:pb-24">
         <div className="flex flex-col">
           <h1 className="max-w-[14ch] font-display text-[clamp(2rem,1.41rem+2.6vw,3.5rem)] leading-[1.1] font-semibold text-balance">{outlet.tagline ?? "Tahu biaya sebelum antar"}</h1>
-          <p className="mt-4 max-w-[48ch] text-ink-2">Isi perkiraan berat di nota, lalu kirim ringkasannya lewat WA.</p>
+          <p className="mt-4 max-w-[48ch] text-ink-2">Isi perkiraan berat di nota, lalu booking atau kirim lewat WA.</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             <button type="button" onClick={focusNota} className={`inline-flex min-h-11 items-center rounded-control border border-nila px-5 text-nila hover:bg-nila-soft ${press}`}>Isi nota</button>
             <Link href="/tracking" className="inline-flex min-h-11 items-center text-nila underline underline-offset-4 hover:text-nila-hover">Lacak pakaian</Link>
@@ -98,6 +103,7 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
             <div><p className="text-[.8125rem] text-muted">{outlet.brand_name}</p><h2 className="font-display text-xl font-semibold">Nota estimasi</h2></div>
             {now && <p className="tabular text-[.8125rem] text-muted">{waktu(now).split(", ").slice(0, 2).join(", ")}</p>}
           </div>
+          {draft ? <BookingForm draft={draft} whatsapp={outlet.whatsapp_number} onBack={() => setDraft(null)} /> : (<>
           {result.lines.length === 0 && (
             <div className="py-4">
               <p className="text-ink-2">{priced.length ? "Nota masih kosong" : "Daftar layanan belum tersedia"}</p>
@@ -155,13 +161,17 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
               <p className="mt-1 text-[.8125rem] text-muted">Berat akhir ditimbang saat pakaian diterima.</p>
             </div>
           )}
-          {!outlet.whatsapp_number ? (
-            <p className="mt-4 text-ink-2">Pemesanan belum aktif, menunggu nomor WA.</p>
-          ) : result.total !== null && !needKm ? (
+          {result.total !== null && !needKm && booking && result.hours !== null ? (
+            <div className="mt-4 grid gap-2">
+              <button type="button" onClick={startBooking} className={`flex min-h-11 items-center justify-center rounded-control bg-nila text-surface hover:bg-nila-hover ${press}`}>Lanjut booking</button>
+              {outlet.whatsapp_number && <a href={waLink(outlet.whatsapp_number, message)} target="_blank" rel="noopener noreferrer" className={`flex min-h-11 items-center justify-center rounded-control border border-line-strong font-medium hover:bg-sunken ${press}`}>Kirim nota lewat WA</a>}
+            </div>
+          ) : result.total !== null && !needKm && outlet.whatsapp_number ? (
             <a href={waLink(outlet.whatsapp_number, message)} target="_blank" rel="noopener noreferrer" className={`mt-4 flex min-h-11 items-center justify-center rounded-control bg-nila text-surface hover:bg-nila-hover ${press}`}>Kirim nota lewat WA</a>
           ) : (
-            <p className="mt-4 text-[.8125rem] text-muted">{needKm ? "Isi perkiraan jarak dulu" : "Lengkapi nota untuk mengirimnya lewat WA"}</p>
+            <p className="mt-4 text-[.8125rem] text-muted">{needKm ? "Isi perkiraan jarak dulu" : outlet.whatsapp_number ? "Lengkapi nota untuk melanjutkan" : "Pemesanan belum aktif, menunggu nomor WA"}</p>
           )}
+          </>)}
         </div>
       </section>
 

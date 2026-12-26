@@ -4,6 +4,7 @@ import { Footer, InfoSections } from "@/components/site/InfoSections";
 import { LoadError } from "@/components/site/LoadError";
 import { StaleNotice } from "@/components/site/StaleNotice";
 import { Jemuran } from "@/components/tracking/TaliJemuran";
+import { bookingEnabled } from "@/lib/supabase/admin";
 import { getOutletData } from "@/lib/supabase/public";
 
 export default async function Page() {
@@ -16,7 +17,7 @@ export default async function Page() {
       <StaleNotice fetchedAt={fetchedAt} />
       <Header outlet={outlet} />
       <main>
-        <Kalkulator outlet={outlet} services={services} />
+        <Kalkulator outlet={outlet} services={services} booking={bookingEnabled()} />
         <section className="mx-auto max-w-[1152px] px-4 py-12 md:px-8 md:py-16 xl:px-0">
           <h2 className="mb-8 font-display text-[clamp(1.5rem,1.3rem+.87vw,2rem)] leading-tight font-semibold">Empat tahap pakaianmu</h2>
           <Jemuran />

@@ -53,7 +53,7 @@ export function Footer({ outlet }: { outlet: Outlet }) {
     <footer className="border-t border-line py-8">
       <div className={`${wrap} text-[.8125rem] text-muted`}>
         <p>{outlet.brand_name}{outlet.address ? `, ${outlet.address}` : ""}</p>
-        <p className="mt-1 max-w-[65ch]">Situs ini belum menyimpan data pribadi. Isi nota hanya terkirim bila kamu mengirimnya sendiri lewat WA.</p>
+        <p className="mt-1 max-w-[65ch]">Nama, nomor WA, dan alamat hanya disimpan bila kamu melakukan booking, dan tidak ditampilkan di halaman pelacakan.</p>
       </div>
     </footer>
   );
