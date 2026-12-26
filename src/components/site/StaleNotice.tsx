@@ -2,11 +2,15 @@
 import { useEffect, useState } from "react";
 import { waktu } from "@/lib/format";
 
-/** Muncul bila data yang tampil berasal dari cache lama (lebih dari 10 menit). */
+/** Muncul hanya bila halaman memakai cache lama DAN database tidak bisa dijangkau sekarang. */
 export function StaleNotice({ fetchedAt }: { fetchedAt: string | null }) {
   const [stale, setStale] = useState(false);
   useEffect(() => {
-    const check = () => setStale(!!fetchedAt && Date.now() - Date.parse(fetchedAt) > 10 * 60_000);
+    const check = async () => {
+      if (!fetchedAt || Date.now() - Date.parse(fetchedAt) <= 10 * 60_000) return;
+      const ok = await fetch("/api/health", { cache: "no-store" }).then((r) => r.ok, () => false);
+      setStale(!ok);
+    };
     const id = setTimeout(check);
     return () => clearTimeout(id);
   }, [fetchedAt]);

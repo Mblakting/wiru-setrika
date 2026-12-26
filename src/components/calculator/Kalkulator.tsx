@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Minus, Plus, X } from "lucide-react";
-import { estimate, type Service } from "@/lib/pricing";
+import { MAX_KM, estimate, type Method, type Service } from "@/lib/pricing";
 import Link from "next/link";
-import { estimateDone, hoursPerDay } from "@/lib/schedule";
+import { doneAt } from "@/lib/schedule";
 import { durationLabel, qtyLabel, rupiah, waktu } from "@/lib/format";
-import { orderMessage, waLink } from "@/lib/wa";
+import { feeLabel, orderMessage, waLink } from "@/lib/wa";
 import type { Outlet } from "@/lib/supabase/public";
 
 const press = "text-[.9375rem] font-medium transition-[color,background-color,scale] duration-120 ease-out-soft active:scale-[.98] active:duration-80";
@@ -13,31 +13,36 @@ const icon = { size: 18, strokeWidth: 1.5, "aria-hidden": true } as const;
 const square = `grid size-11 shrink-0 place-items-center hover:bg-sunken ${press}`;
 const categories = [["kiloan", "Kiloan"], ["express", "Express"], ["satuan", "Satuan"]] as const;
 const parse = (v: string) => Number((v || "x").replace(",", "."));
-// Minimal yang belum divalidasi tidak diterapkan.
-const unverifiedMin = (s: Service) => s.verification_status === "pending" && s.min_qty > 1;
-const usable = (s: Service) => (unverifiedMin(s) ? { ...s, min_qty: 1 } : s);
-
 export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Service[] }) {
   const priced = services.filter((s) => s.price !== null);
-  const first = (s: Service) => String(usable(s).min_qty);
+  const first = (s: Service) => String(s.min_qty);
   const [qty, setQty] = useState<Record<string, string>>(() => (priced[0] ? { [priced[0].slug]: first(priced[0]) } : {}));
-  const [zoneId, setZoneId] = useState("");
+  const [method, setMethod] = useState<Method>("antar_sendiri");
+  const [distance, setDistance] = useState("");
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    const tick = () => setNow(new Date());
-    const first = setTimeout(tick);
-    const every = setInterval(tick, 60_000);
+    // datang dari Smart Care: /?kg=3.5#nota
+    const fromCare = setTimeout(() => {
+      const kg = Number(new URLSearchParams(window.location.search).get("kg"));
+      const target = priced.find((s) => s.slug === "setrika-kiloan");
+      if (target && kg >= 0.5 && kg <= 50) setQty((q) => ({ ...q, [target.slug]: String(kg) }));
+      setNow(new Date());
+    });
+    const every = setInterval(() => setNow(new Date()), 60_000);
     return () => {
-      clearTimeout(first);
+      clearTimeout(fromCare);
       clearInterval(every);
     };
+    // daftar layanan tidak berubah selama halaman terbuka
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const perDay = hoursPerDay(outlet.opening_hours, outlet.counts_closed_hours);
-  const [method, setMethod] = useState<"antar_sendiri" | "antar_jemput">("antar_sendiri");
-  const delivers = outlet.delivery_zones.length > 0 || !!outlet.service_area;
+
   const cheapest = priced.filter((s) => s.category === "kiloan").sort((a, b) => a.price! - b.price!)[0];
+  const duration = (s: Service) =>
+    s.duration_mode === "per_kg" ? (s.duration_hours_per_kg === null ? null : `± ${s.duration_hours_per_kg} jam per kg`) : s.duration_hours === null ? null : durationLabel(s.duration_hours, 12);
   const facts = [
-    cheapest && ["Tarif", `${rupiah(cheapest.price!)} per ${cheapest.unit}`],
+    cheapest && ["Tarif", `${rupiah(cheapest.price!)} per ${cheapest.unit}, min. ${qtyLabel(cheapest.min_qty, cheapest.unit)}`],
+    cheapest && duration(cheapest) && ["Lama", `${duration(cheapest)}, disetrika ${outlet.work_start.replace(":", ".")}-${outlet.work_end.replace(":", ".")}`],
     outlet.address && ["Tempat", outlet.address],
     outlet.service_area && ["Antar-jemput", outlet.service_area],
   ].filter((f): f is string[] => !!f);
@@ -46,15 +51,17 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
     (input ?? document.querySelector<HTMLElement>("#nota"))?.focus();
   };
 
-  const zone = method === "antar_jemput" ? outlet.delivery_zones.find((z) => z.id === zoneId) : undefined;
-  const needZone = method === "antar_jemput" && outlet.delivery_zones.length > 0 && !zone;
-  const result = estimate(priced.filter((s) => s.slug in qty).map((s) => ({ service: usable(s), qty: parse(qty[s.slug]) })), zone?.fee);
-  const done = now && result.hours !== null ? estimateDone(now, result.hours, outlet.opening_hours, outlet.counts_closed_hours) : null;
+  const km = method === "antar_jemput" && distance.trim() ? parse(distance) : null;
+  const kmInvalid = km !== null && !(km >= 0 && km <= MAX_KM);
+  const items = priced.filter((s) => s.slug in qty).map((s) => ({ service: s, qty: parse(qty[s.slug]) }));
+  const result = estimate(items, { rules: outlet, method, km: kmInvalid ? null : km });
+  const done = now && result.hours !== null ? doneAt(now, result.hours, outlet) : null;
   const doneText = done ? waktu(done) : null;
+  const needKm = method === "antar_jemput" && (km === null || kmInvalid);
   const message = result.total === null ? "" : orderMessage({
     brand: outlet.brand_name,
     lines: result.lines.map((l) => ({ name: l.service.name, qty: l.billed!, unit: l.service.unit, subtotal: l.subtotal! })),
-    method, zone, total: result.total, done: doneText,
+    method, km, fee: result.fee, total: result.total, done: doneText,
   });
   const set = (slug: string, v: string) => {
     setNow(new Date());
@@ -64,7 +71,7 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
     const size = s.unit === "kg" ? 0.5 : 1;
     const raw = (parse(qty[s.slug]) || 0) + d * size;
     const clean = s.unit === "kg" ? Math.round(raw * 100) / 100 : Math.round(raw);
-    set(s.slug, String(Math.min(50, Math.max(size, clean))));
+    set(s.slug, String(Math.min(50, Math.max(s.min_qty, clean))));
   };
 
   return (
@@ -74,7 +81,7 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
           <h1 className="max-w-[14ch] font-display text-[clamp(2rem,1.41rem+2.6vw,3.5rem)] leading-[1.1] font-semibold text-balance">{outlet.tagline ?? "Tahu biaya sebelum antar"}</h1>
           <p className="mt-4 max-w-[48ch] text-ink-2">Isi perkiraan berat di nota, lalu kirim ringkasannya lewat WA.</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <button type="button" onClick={focusNota} className={`inline-flex min-h-11 items-center rounded-control bg-nila px-5 text-surface hover:bg-nila-hover ${press}`}>Isi nota</button>
+            <button type="button" onClick={focusNota} className={`inline-flex min-h-11 items-center rounded-control border border-nila px-5 text-nila hover:bg-nila-soft ${press}`}>Isi nota</button>
             <Link href="/tracking" className="inline-flex min-h-11 items-center text-nila underline underline-offset-4 hover:text-nila-hover">Lacak pakaian</Link>
           </div>
           {facts.length > 0 && (
@@ -91,8 +98,12 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
             <div><p className="text-[.8125rem] text-muted">{outlet.brand_name}</p><h2 className="font-display text-xl font-semibold">Nota estimasi</h2></div>
             {now && <p className="tabular text-[.8125rem] text-muted">{waktu(now).split(", ").slice(0, 2).join(", ")}</p>}
           </div>
-          {result.lines.length === 0 && <p className="mt-4 text-ink-2">{priced.length ? "Pilih layanan untuk mulai menghitung" : "Daftar layanan belum tersedia"}</p>}
-          {result.lines.length === 0 && priced.length > 0 && <a href="#layanan" className="inline-flex min-h-11 items-center text-nila underline underline-offset-4 hover:text-nila-hover">Lihat daftar tarif</a>}
+          {result.lines.length === 0 && (
+            <div className="py-4">
+              <p className="text-ink-2">{priced.length ? "Nota masih kosong" : "Daftar layanan belum tersedia"}</p>
+              {priced[0] && <button type="button" onClick={() => set(priced[0].slug, first(priced[0]))} className={`mt-2 inline-flex min-h-11 items-center rounded-control border border-nila px-4 text-nila hover:bg-nila-soft ${press}`}>Tambah {priced[0].name}</button>}
+            </div>
+          )}
           <ul>
             {result.lines.map(({ service: s, billed, subtotal }) => (
               <li key={s.slug} className="border-b border-dashed border-line-strong py-4 transition-[opacity,translate] duration-180 ease-out-soft starting:translate-y-1 starting:opacity-0">
@@ -114,43 +125,42 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
                     onClick={() => setQty((q) => Object.fromEntries(Object.entries(q).filter(([k]) => k !== s.slug)))}><X {...icon} /></button>
                 </div>
                 {billed === null && <p id={`${s.slug}-error`} className="mt-1 text-[.8125rem] text-danger">{s.unit === "kg" ? "Berat diisi 0,5 sampai 50 kg" : "Jumlah diisi 1 sampai 50"}</p>}
-                {billed !== null && billed !== parse(qty[s.slug]) && <p className="mt-1 text-[.8125rem] text-muted">Diisi {qty[s.slug].replace(".", ",")} {s.unit}, dihitung {qtyLabel(billed, s.unit)}</p>}
+                {s.min_qty > 1 && <p className="mt-1 text-[.8125rem] text-muted">{billed !== null && parse(qty[s.slug]) < s.min_qty ? `Minimal ${qtyLabel(s.min_qty, s.unit)}, jadi dihitung ${qtyLabel(billed, s.unit)}` : `Minimal ${qtyLabel(s.min_qty, s.unit)}`}</p>}
               </li>
             ))}
           </ul>
-          {delivers && (
-            <fieldset className="border-b border-dashed border-line-strong py-4">
-              <legend className="float-left mb-1 w-full font-medium">Pengambilan</legend>
-              {([["antar_sendiri", "Antar sendiri ke tempat kami"], ["antar_jemput", "Antar-jemput"]] as const).map(([value, label]) => (
-                <label key={value} className="flex min-h-11 clear-left items-center gap-3">
-                  <input type="radio" name="metode" value={value} checked={method === value} onChange={() => { setNow(new Date()); setMethod(value); }} className="size-4 accent-nila" />{label}
-                </label>
-              ))}
-              {method === "antar_jemput" && outlet.delivery_zones.length > 0 && (
-                <select aria-label="Zona antar-jemput" value={zoneId} onChange={(e) => setZoneId(e.target.value)} className="mt-1 h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base">
-                  <option value="">Pilih zona</option>
-                  {outlet.delivery_zones.map((z) => <option key={z.id} value={z.id}>{z.name}, {rupiah(z.fee)}</option>)}
-                </select>
-              )}
-              {method === "antar_jemput" && outlet.delivery_zones.length === 0 && <p className="text-[.8125rem] text-muted">{outlet.service_area}. Ongkir dikonfirmasi lewat WA.</p>}
-            </fieldset>
-          )}
-          {zone && (
-            <p className="flex justify-between gap-3 border-b border-dashed border-line-strong py-3"><span>Ongkir {zone.name}</span><span className="tabular">{rupiah(zone.fee)}</span></p>
+          <fieldset className="border-b border-dashed border-line-strong py-4">
+            <legend className="float-left mb-1 w-full font-medium">Pengambilan</legend>
+            {([["antar_sendiri", "Antar sendiri ke tempat kami"], ["antar_jemput", "Antar-jemput"]] as const).map(([value, label]) => (
+              <label key={value} className="flex min-h-11 clear-left items-center gap-3">
+                <input type="radio" name="metode" value={value} checked={method === value} onChange={() => { setNow(new Date()); setMethod(value); }} className="size-4 accent-nila" />{label}
+              </label>
+            ))}
+            {method === "antar_jemput" && (
+              <div className="mt-1">
+                <label htmlFor="jarak" className="text-[.8125rem] text-muted">Perkiraan jarak dari Kec. Ngawen (km)</label>
+                <input id="jarak" inputMode="decimal" value={distance} onChange={(e) => setDistance(e.target.value)} aria-invalid={kmInvalid} className="tabular mt-1 h-11 w-full rounded-control border border-line-strong px-3 text-base aria-invalid:text-danger" />
+                <p className={`mt-1 text-[.8125rem] ${kmInvalid ? "text-danger" : "text-muted"}`}>{kmInvalid ? `Isi 0 sampai ${MAX_KM} km` : `Gratis sampai ${outlet.free_radius_km} km. Ongkir final dikonfirmasi saat jemput.`}</p>
+              </div>
+            )}
+          </fieldset>
+          {method === "antar_jemput" && (
+            <p className="flex justify-between gap-3 border-b border-dashed border-line-strong py-3"><span>Ongkir</span><span className="tabular">{needKm ? "isi jarak" : feeLabel(result.fee)}</span></p>
           )}
           {result.total !== null && (
             <div className="pt-4">
               <p className="flex flex-wrap items-end justify-between gap-x-4" aria-live="polite"><span className="text-ink-2">Estimasi total</span><span className="tabular ml-auto text-[2rem] leading-[1.1] font-semibold">{rupiah(result.total)}</span></p>
               <p className="tabular mt-3 text-ink-2">{result.hours !== null && !now ? "Menghitung" : doneText ? `Bila ${method === "antar_jemput" ? "dijemput" : "diantar"} sekarang, selesai sekitar ${doneText.replace(/ WIB$/, "\u00a0WIB")}` : "Jam selesai dikonfirmasi lewat WA"}</p>
+              {result.fee === null && !needKm && <p className="mt-1 text-[.8125rem] text-muted">Total belum termasuk ongkir.</p>}
               <p className="mt-1 text-[.8125rem] text-muted">Berat akhir ditimbang saat pakaian diterima.</p>
             </div>
           )}
           {!outlet.whatsapp_number ? (
             <p className="mt-4 text-ink-2">Pemesanan belum aktif, menunggu nomor WA.</p>
-          ) : result.total !== null && !needZone ? (
+          ) : result.total !== null && !needKm ? (
             <a href={waLink(outlet.whatsapp_number, message)} target="_blank" rel="noopener noreferrer" className={`mt-4 flex min-h-11 items-center justify-center rounded-control bg-nila text-surface hover:bg-nila-hover ${press}`}>Kirim nota lewat WA</a>
           ) : (
-            <p className="mt-4 text-[.8125rem] text-muted">{needZone ? "Pilih zona dulu" : "Lengkapi nota untuk mengirimnya lewat WA"}</p>
+            <p className="mt-4 text-[.8125rem] text-muted">{needKm ? "Isi perkiraan jarak dulu" : "Lengkapi nota untuk mengirimnya lewat WA"}</p>
           )}
         </div>
       </section>
@@ -167,7 +177,7 @@ export function Kalkulator({ outlet, services }: { outlet: Outlet; services: Ser
                   <li key={s.slug} className={`grid items-center gap-x-3 border-b border-line py-3 ${s.price === null ? "grid-cols-[1fr_minmax(0,9rem)]" : "grid-cols-[1fr_auto_4rem]"}`}>
                     <div>
                       <p className="font-medium">{s.name}</p>
-                      <p className="text-[.8125rem] text-muted">per {s.unit}{s.verification_status === "verified" && s.min_qty > 1 && `, minimal ${qtyLabel(s.min_qty, s.unit)}`}{s.duration_hours !== null && `, ${durationLabel(s.duration_hours, perDay)}`}</p>
+                      <p className="text-[.8125rem] text-muted">per {s.unit}{s.min_qty > 1 && `, min. ${qtyLabel(s.min_qty, s.unit)}`}{duration(s) && `, ${duration(s)}`}</p>
                     </div>
                     <p className="tabular text-right">{s.price === null ? "Tarif belum divalidasi pemilik" : rupiah(s.price)}</p>
                     {s.price !== null && <button type="button" disabled={s.slug in qty} onClick={() => set(s.slug, first(s))} className={`min-h-11 text-right text-nila underline underline-offset-4 hover:text-nila-hover disabled:text-muted disabled:no-underline ${press}`}>{s.slug in qty ? "Di nota" : "Tambah"}</button>}

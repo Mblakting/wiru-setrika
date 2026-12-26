@@ -11,15 +11,16 @@ export function InfoSections({ outlet }: { outlet: Outlet }) {
     <>
       <section id="info" className="bg-sunken py-12 md:py-16">
         <div className={`${wrap} grid gap-8 md:grid-cols-3`}>
-          {(outlet.service_area || outlet.delivery_zones.length > 0) && (
+          {outlet.service_area && (
             <div>
               <h2 className="text-xl font-semibold">Area antar-jemput</h2>
-              <p className="mt-2 text-ink-2">{outlet.service_area ?? outlet.delivery_zones.map((z) => z.name).join(", ")}</p>
+              <p className="mt-2 text-ink-2">{outlet.service_area}. Gratis sampai {outlet.free_radius_km} km.</p>
             </div>
           )}
           <div>
             <h2 className="text-xl font-semibold">Jam dan tempat</h2>
             <div className="mt-2"><OpenStatus opening={outlet.opening_hours} /></div>
+            <p className="tabular mt-1 text-ink-2">Disetrika {outlet.work_start.replace(":", ".")}-{outlet.work_end.replace(":", ".")}</p>
             {outlet.address && <p className="mt-1 text-ink-2">{outlet.address}</p>}
           </div>
           {outlet.whatsapp_number && (

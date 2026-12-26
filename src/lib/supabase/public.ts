@@ -1,8 +1,8 @@
-import type { Service, Zone } from "../pricing";
+import type { Service } from "../pricing";
 import type { Opening } from "../schedule";
 export type Faq = { q: string; a: string };
 export type Outlet = { brand_name: string; tagline: string | null; address: string | null; service_area: string | null; faqs: Faq[]; whatsapp_number: string | null; opening_hours: Opening[];
-  delivery_zones: Zone[]; counts_closed_hours: boolean; verification_status: "pending" | "verified" };
+  work_start: string; work_end: string; free_radius_km: number; delivery_rate_per_km: number | null; delivery_rate_per_kg: boolean | null; verification_status: "pending" | "verified" };
 
 async function read<T>(path: string): Promise<{ data: T; at: string | null }> {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;

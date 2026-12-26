@@ -36,9 +36,16 @@ export function hoursPerDay(opening: Opening[], countsClosed: boolean) {
 
 /** Label jam buka hari ini (WIB). */
 export function openLabel(now: Date, opening: Opening[]) {
-  if (isAlwaysOpen(opening)) return "Buka 24 jam";
+  if (isAlwaysOpen(opening)) return "Terima order 24 jam";
   const day = new Date(now.getTime() + WIB).getUTCDay();
   const slots = opening.filter((o) => o.day === day);
   if (slots.length === 0) return "Hari ini tutup";
   return `Hari ini ${slots.map((s) => `${hhmm(s.open)}-${hhmm(s.close)}`).join(", ")}`;
+}
+
+/** Order diterima kapan saja, tetapi hanya dikerjakan di jam kerja ini setiap hari. */
+export const workWeek = (open: string, close: string): Opening[] => [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open, close }));
+
+export function doneAt(start: Date, hours: number, work: { work_start: string; work_end: string }) {
+  return estimateDone(start, hours, workWeek(work.work_start, work.work_end), false);
 }

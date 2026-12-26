@@ -1,8 +1,8 @@
-import { Check, Package, PackageCheck, Shirt } from "lucide-react";
+import { Check, ClipboardCheck, Package, Shirt } from "lucide-react";
 import { waktu } from "@/lib/format";
 
 const stages = [
-  ["diterima", "Diterima", PackageCheck, "border-st-diterima bg-st-diterima-bg text-st-diterima"],
+  ["diterima", "Diterima", ClipboardCheck, "border-st-diterima bg-st-diterima-bg text-st-diterima"],
   ["disetrika", "Disetrika", Shirt, "border-st-disetrika bg-st-disetrika-bg text-st-disetrika"],
   ["dikemas", "Dikemas", Package, "border-st-dikemas bg-st-dikemas-bg text-st-dikemas"],
   ["siap", "Siap diambil atau diantar", Check, "border-st-siap bg-st-siap-bg text-st-siap"],
