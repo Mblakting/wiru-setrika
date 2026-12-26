@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@theme {
+  --color-bg: #F5F7F7;
+  --color-surface: #FFFFFF;
+  --color-sunken: #EBEFF0;
+  --color-line: #DCE2E5;
+  --color-line-strong: #7E8B93;
+  --color-ink: #16222B;
+  --color-ink-2: #44535E;
+  --color-muted: #56646E;
+  --color-nila: #1F4E86;
+  --color-nila-hover: #183F6D;
+  --color-nila-soft: #E5EDF6;
+  --color-danger: #A2302A;
+  --color-danger-soft: #FBECEB;
+
+  --color-st-diterima: #46535F;   --color-st-diterima-bg: #EDF0F2;
+  --color-st-disetrika: #66486F;  --color-st-disetrika-bg: #F2ECF4;
+  --color-st-dikemas: #7A4F00;    --color-st-dikemas-bg: #FBF1DC;
+  --color-st-siap: #1F6446;       --color-st-siap-bg: #E6F2EC;
+  /* status di luar timeline, tanpa hex baru */
+  --color-st-dipesan: var(--color-ink-2);    --color-st-dipesan-bg: var(--color-sunken);
+  --color-st-selesai: var(--color-ink-2);    --color-st-selesai-bg: var(--color-st-diterima-bg);
+  --color-st-dibatalkan: var(--color-danger); --color-st-dibatalkan-bg: var(--color-danger-soft);
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --shadow-nota: 0 1px 2px rgb(22 34 43 / .06), 0 8px 24px -12px rgb(22 34 43 / .14);
+  --ease-out-soft: cubic-bezier(.2, .7, .2, 1);
+}
+
+@theme inline {
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
+  :focus-visible { outline: 2px solid var(--color-nila); outline-offset: 2px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* Garis lurik: signature */
+@utility lurik-top {
+  border-top: 6px solid transparent;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-image: repeating-linear-gradient(90deg,
+    var(--color-ink) 0 2px, var(--color-surface) 2px 5px,
+    var(--color-nila) 5px 11px, var(--color-surface) 11px 13px,
+    var(--color-muted) 13px 14px, var(--color-surface) 14px 18px) 6 0 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
