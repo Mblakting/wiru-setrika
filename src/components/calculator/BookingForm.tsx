@@ -88,7 +88,7 @@ export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsap
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] size-px" />
       <label className="flex gap-3 text-[.8125rem] text-ink-2">
         <input type="checkbox" name="consent" className="mt-1 size-4 shrink-0 accent-nila" />
-        <span>Saya setuju nama, nomor WA, dan alamat dipakai untuk mengurus pesanan ini, dan dihapus paling lambat saat pembersihan data 30 hari setelah selesai.</span>
+        <span>Saya setuju nama, nomor WA, dan alamat dipakai untuk mengurus pesanan ini, dan dihapus 30 hari setelah pesanan selesai atau batal.</span>
       </label>
       {errors.consent && <p className="text-[.8125rem] text-danger">{errors.consent}</p>}
       {(errors.items || errors.distanceKm) && <p role="alert" className="text-[.8125rem] text-danger">{errors.items ?? errors.distanceKm}</p>}

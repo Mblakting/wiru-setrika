@@ -57,7 +57,7 @@ export function Wizard({ service, work, whatsapp, brand }: { service: Service | 
     );
   }
 
-  const ready = step === 1 ? !!fabric : step === 2 ? !!condition : result?.total != null;
+  const ready = step === 1 ? !!fabric : step === 2 ? !!condition : !service || result?.total != null;
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!ready) return;
@@ -78,7 +78,7 @@ export function Wizard({ service, work, whatsapp, brand }: { service: Service | 
       )}
       <div className="mt-6 flex gap-2">
         {step > 1 && <button type="button" className={back} onClick={() => setStep(step - 1)}>Kembali</button>}
-        <button type="submit" disabled={!ready && !(step === 3 && !service)} className={next}>Lanjut</button>
+        <button type="submit" disabled={!ready} className={next}>Lanjut</button>
       </div>
     </form>
   );
