@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { OpenStatus } from "./OpenStatus";
 import { waLink } from "@/lib/wa";
 import type { Outlet } from "@/lib/supabase/public";
@@ -54,6 +55,7 @@ export function Footer({ outlet }: { outlet: Outlet }) {
       <div className={`${wrap} text-[.8125rem] text-muted`}>
         <p>{outlet.brand_name}{outlet.address ? `, ${outlet.address}` : ""}</p>
         <p className="mt-1 max-w-[65ch]">Nama, nomor WA, dan alamat hanya disimpan bila kamu melakukan booking, dan tidak ditampilkan di halaman pelacakan.</p>
+        <Link href="/mitra" prefetch={false} className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4">Mitra</Link>
       </div>
     </footer>
   );
