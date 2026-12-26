@@ -23,3 +23,11 @@
 - **Before -> after:** repo hanya `src` dan `docs` -> proyek utuh; 5 tahap cuci -> 4 tahap setrika; WA tanpa isi -> ringkasan nota; "26 jam kerja" -> "± 2 hari"; jepitan mirip ikon jeda -> label menggantung.
 - **Verifikasi:** lint, tsc, 6 tes, build lolos; migrasi dan seed dijalankan di PostgreSQL 16 dengan peran tiruan; render 360/768/1280 dengan data dari seed lewat server tiruan. Belum: Supabase asli, Vercel, HP asli.
 - **Commit:** belum.
+
+## 2026-12-27: Tahap 2 (aturan baru, booking, pelacakan, /mitra, Smart Care)
+- **Alat:** Claude.
+- **Prompt inti:** terapkan aturan setrika (min 3 kg, 3 jam/kg, ongkir 10 km), booking server-only, pelacakan tanpa data pribadi, panel staf, wizard "Cek Sebelum Setrika", commit per modul.
+- **Jawaban Lead:** gratis ongkir (ditafsirkan sampai 10 km); order 24 jam, dikerjakan 07.00-19.00. Rumus di atas 10 km belum dipilih.
+- **Yang salah lalu diperbaiki:** satu harapan tes jadwal salah hitung (kode benar); wizard berhenti di langkah 3 bila layanan tidak tersedia; teks persetujuan data diperjelas.
+- **Verifikasi:** lint, tsc, 19 tes, build. Migrasi dan seed di PostgreSQL 16 dengan peran tiruan (publik ditolak membaca booking). Alur di browser 360 dan 1280 dengan server tiruan REST/Auth di atas database yang sama: booking, lacak tanpa data pribadi, non-staf ditolak, maju, kembalikan, batal, keluar, rate limit. **Belum:** Supabase asli, PostgREST, Auth asli, Vercel, HP asli.
+- **Commit:** lihat `git log`.

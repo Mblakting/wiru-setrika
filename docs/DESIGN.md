@@ -304,3 +304,9 @@ Hindari tampak depan rumah, nomor rumah, plat kendaraan, dan wajah tanpa izin. T
 | Lurik hanya di nota | Lurik di latar, tombol, dan header |
 
 **Uji template:** ganti nama usaha dengan nama kafe. Bila halaman masih terasa cocok, nota, label, atau teksnya belum cukup khas jasa setrika.
+
+## Catatan Tahap 2
+- Satu tombol utama per layar: "Isi nota" bergaris, "Lanjut booking" berisi.
+- Booking adalah langkah kedua di dalam nota, bukan halaman atau modal baru.
+- Ikon Diterima: ClipboardCheck. Ikon Dikemas: Package.
+- Banner data lama hanya muncul bila data berumur lebih dari 10 menit dan `/api/health` gagal.

@@ -27,6 +27,22 @@
 
 Portofolio SNBP diwajibkan untuk prodi seni dan olahraga, jadi repo ini tidak diunggah sebagai berkas portofolio untuk TRPL atau TRO. Nilainya untuk SNBP datang dari prestasi (bila menang, sertifikatnya), dan untuk jangka panjang sebagai bukti kemampuan saat wawancara, magang, atau beasiswa. Konfirmasi aturan prestasi ke guru BK dan laman resmi SNPMB.
 
+### Aturan berlaku sejak 27 Des (Tahap 2)
+
+Bagian ini mengalahkan bagian lain di dokumen ini bila berbeda.
+
+| Hal | Aturan |
+|---|---|
+| Tarif | Rp4.000/kg, minimal 3 kg, dibulatkan ke atas per 0,1 kg |
+| Durasi | ± 3 jam per kg, dibulatkan ke atas per jam, hanya berjalan 07.00-19.00 |
+| Order | Diterima 24 jam |
+| Ongkir | 0-10 km gratis. Di atas 10 km dikonfirmasi lewat WA sampai pemilik memilih rumus |
+| Jarak | Diisi pelanggan sebagai perkiraan (maks 50 km), tanpa API peta, tanpa zona |
+| Smart Care | Tiga langkah: bahan, kondisi, berat (`lib/care-rules.ts`) |
+| Skema | `0001_init.sql` lalu `0002_wiru_rules.sql` |
+
+Sudah jadi: booking, pelacakan berkode, `/mitra`, Smart Care. Belum: uji di Supabase, Vercel, dan HP asli; data belum divalidasi pemilik.
+
 ## 2. Executive Summary dan Alignment Rubrik
 
 Website untuk Wiru Setrika, jasa setrika rumahan di Klaten. Pelanggan melihat tarif, mengisi nota estimasi, lalu mengirim ringkasannya ke WA. Tahap berikutnya menambah booking berkode, pelacakan 4 tahap, dan panel `/mitra`. Ini bukan aplikasi kasir. Jasa yang ditawarkan **setrika saja, tanpa cuci**.
