@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Kalkulator } from "@/components/calculator/Kalkulator";
 import { Header } from "@/components/site/Header";
 import { Footer, InfoSections } from "@/components/site/InfoSections";
@@ -18,6 +19,11 @@ export default async function Page() {
       <Header outlet={outlet} />
       <main>
         <Kalkulator outlet={outlet} services={services} booking={bookingEnabled()} />
+        <section className="mx-auto max-w-[1152px] px-4 pt-12 md:px-8 xl:px-0">
+          <h2 className="font-display text-[clamp(1.5rem,1.3rem+.87vw,2rem)] leading-tight font-semibold">Ragu dengan bahannya?</h2>
+          <p className="mt-2 max-w-[52ch] text-ink-2">Batik, bahan tipis, atau berpayet perlu perlakuan berbeda. Cek dulu dalam tiga pertanyaan.</p>
+          <Link href="/smart-care" className="mt-4 inline-flex min-h-11 items-center rounded-control border border-nila px-5 font-medium text-nila hover:bg-nila-soft">Cek sebelum setrika</Link>
+        </section>
         <section className="mx-auto max-w-[1152px] px-4 py-12 md:px-8 md:py-16 xl:px-0">
           <h2 className="mb-8 font-display text-[clamp(1.5rem,1.3rem+.87vw,2rem)] leading-tight font-semibold">Empat tahap pakaianmu</h2>
           <Jemuran />
