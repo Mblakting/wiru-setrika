@@ -4,7 +4,7 @@ import { qtyLabel, waktu } from "@/lib/format";
 import { waLink } from "@/lib/wa";
 import { Jemuran, TaliJemuran, type TrackStatus } from "./TaliJemuran";
 
-type Result = { status: TrackStatus | "dibatalkan"; estimatedDone: string; items: { name: string; qty: number; unit: string }[]; timeline: { status: TrackStatus; at: string }[] };
+type Result = { status: TrackStatus | "dibatalkan"; estimatedDone: string; method: "antar_sendiri" | "antar_jemput"; items: { name: string; qty: number; unit: string }[]; timeline: { status: TrackStatus; at: string }[] };
 
 export function Tracker({ whatsapp, brand }: { whatsapp: string | null; brand: string }) {
   const [code, setCode] = useState("");
@@ -63,8 +63,8 @@ export function Tracker({ whatsapp, brand }: { whatsapp: string | null; brand: s
         {result?.status === "dibatalkan" && <p className="rounded-control bg-danger-soft p-4 text-danger">Pesanan ini dibatalkan. Hubungi kami bila ini keliru.</p>}
         {result && result.status !== "dibatalkan" && (
           <>
-            <p className="tabular mb-4 text-ink-2">{result.items.map((i) => `${i.name} ${qtyLabel(i.qty, i.unit)}`).join(", ")}. Perkiraan selesai {waktu(new Date(result.estimatedDone))}</p>
-            <TaliJemuran code={result.code} status={result.status} times={Object.fromEntries(result.timeline.map((t) => [t.status, t.at]))} />
+            <p className="tabular mb-4 text-ink-2">{result.items.map((i) => `${i.name} ${qtyLabel(i.qty, i.unit)}`).join(", ")}. {result.method === "antar_jemput" ? "Antar-jemput" : "Antar sendiri"}. Perkiraan selesai {waktu(new Date(result.estimatedDone))}</p>
+            <TaliJemuran method={result.method} code={result.code} status={result.status} times={Object.fromEntries(result.timeline.map((t) => [t.status, t.at]))} />
           </>
         )}
       </div>

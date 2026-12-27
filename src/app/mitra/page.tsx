@@ -5,6 +5,7 @@ import { requireStaff } from "@/lib/supabase/server";
 import { flow, statusLabel, type Status } from "@/lib/timeline";
 import { waLink } from "@/lib/wa";
 import { setStatus, signOut } from "./actions";
+import { SubmitButton } from "./SubmitButton";
 
 export const metadata: Metadata = { title: "Pesanan", robots: { index: false } };
 
@@ -20,13 +21,14 @@ const badge: Record<Status, string> = {
 };
 const secondary = "inline-flex min-h-11 items-center rounded-control border border-line-strong px-4 font-medium hover:bg-sunken";
 
-function Move({ row, to, label, className }: { row: Row; to: Status; label: string; className: string }) {
+function Move({ row, to, label, className, filter }: { row: Row; to: Status; label: string; className: string; filter: Status | null }) {
   return (
     <form action={setStatus}>
       <input type="hidden" name="id" value={row.id} />
       <input type="hidden" name="from" value={row.status} />
       <input type="hidden" name="to" value={to} />
-      <button type="submit" className={className}>{label}</button>
+      <input type="hidden" name="filter" value={filter ?? ""} />
+      <SubmitButton className={className}>{label}</SubmitButton>
     </form>
   );
 }
@@ -75,13 +77,13 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
               )}
               {r.notes && <p className="text-[.8125rem] text-muted">Catatan: {r.notes}</p>}
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {next && <Move row={r} to={next} label={`Tandai ${statusLabel[next].toLowerCase()}`} className="min-h-11 rounded-control bg-nila px-4 font-medium text-surface hover:bg-nila-hover" />}
-                {prev && <Move row={r} to={prev} label="Kembalikan" className={secondary} />}
+                {next && <Move filter={filter} row={r} to={next} label={`Tandai ${statusLabel[next].toLowerCase()}`} className="min-h-11 rounded-control bg-nila px-4 font-medium text-surface hover:bg-nila-hover" />}
+                {prev && <Move filter={filter} row={r} to={prev} label="Kembalikan" className={secondary} />}
                 <a href={waLink(r.customer_wa, `Halo ${r.customer_name}, pesanan ${r.booking_code} berstatus ${statusLabel[r.status].toLowerCase()}.`)} target="_blank" rel="noopener noreferrer" className={secondary}>Chat WA</a>
                 {(r.status === "dipesan" || r.status === "diterima") && (
                   <details>
                     <summary className="flex min-h-11 cursor-pointer items-center px-2 text-danger">Batalkan</summary>
-                    <Move row={r} to="dibatalkan" label="Ya, batalkan pesanan ini" className="min-h-11 rounded-control border border-danger px-4 font-medium text-danger hover:bg-danger-soft" />
+                    <Move filter={filter} row={r} to="dibatalkan" label="Ya, batalkan pesanan ini" className="min-h-11 rounded-control border border-danger px-4 font-medium text-danger hover:bg-danger-soft" />
                   </details>
                 )}
               </div>

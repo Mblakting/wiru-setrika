@@ -11,7 +11,10 @@ export type TrackStatus = (typeof stages)[number][0] | "dipesan" | "selesai";
 type Times = Partial<Record<TrackStatus, string>>;
 
 /** Label pakaian menggantung di satu tali. Tanpa status = penjelasan tahap. */
-export function Jemuran({ status, times = {} }: { status?: TrackStatus; times?: Times }) {
+type Method = "antar_sendiri" | "antar_jemput";
+const lastLabel: Record<Method, string> = { antar_sendiri: "Siap diambil", antar_jemput: "Siap diantar" };
+
+export function Jemuran({ status, times = {}, method }: { status?: TrackStatus; times?: Times; method?: Method }) {
   const now = status === "selesai" ? stages.length : stages.findIndex(([id]) => id === status);
   return (
     <ol className="relative border-l border-line-strong md:grid md:grid-cols-4 md:border-t md:border-l-0">
@@ -25,7 +28,7 @@ export function Jemuran({ status, times = {} }: { status?: TrackStatus; times?: 
             <div className={`flex min-h-14 flex-1 items-center gap-3 rounded-t-[4px] rounded-b-card border px-3 py-3 md:w-full md:max-w-44 md:flex-none md:flex-col md:pt-2 md:pb-4 md:text-center ${tag}`}>
               <span aria-hidden className="size-2.5 shrink-0 rounded-full border border-current bg-bg" />
               <Icon size={18} strokeWidth={1.5} aria-hidden className="shrink-0" />
-              <p className={current ? "font-semibold" : ""}>{label}{status && <span className="sr-only">{done ? ", selesai" : current ? ", sedang berjalan" : ", belum"}</span>}</p>
+              <p className={current ? "font-semibold" : ""}>{id === "siap" && method ? lastLabel[method] : label}{status && <span className="sr-only">{done ? ", selesai" : current ? ", sedang berjalan" : ", belum"}</span>}</p>
               {times[id] && <p className="tabular ml-auto text-right text-[.8125rem] md:ml-0 md:text-center">{waktu(new Date(times[id]))}</p>}
             </div>
           </li>
@@ -35,13 +38,13 @@ export function Jemuran({ status, times = {} }: { status?: TrackStatus; times?: 
   );
 }
 
-export function TaliJemuran({ code, status, times }: { code: string; status: TrackStatus; times: Times }) {
+export function TaliJemuran({ code, status, times, method }: { code: string; status: TrackStatus; times: Times; method: Method }) {
   return (
     <section aria-label="Status pakaian" className="lurik-top rounded-b-card bg-surface p-4 shadow-nota md:p-6">
       <p className="tabular mb-6 text-xl font-semibold tracking-[.08em]">{code.slice(0, 4)} {code.slice(4)}</p>
       {status === "dipesan" && <p className="mb-4 text-ink-2">Menunggu pakaian kami terima</p>}
       {status === "selesai" && <p className="mb-4 text-ink-2">Sudah diambil</p>}
-      <Jemuran status={status} times={times} />
+      <Jemuran status={status} times={times} method={method} />
     </section>
   );
 }
