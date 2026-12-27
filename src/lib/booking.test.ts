@@ -50,3 +50,11 @@ test("Smart Care: 20 kombinasi punya saran", () => {
   }
   expect(n).toBe(20);
 });
+
+test("error jadwal menunjuk field pickupAt; jarak diabaikan saat antar sendiri", () => {
+  const late = { ...input, method: "antar_jemput" as const, address: "Alamat uji", distanceKm: 5, pickupAt: "2027-02-01T10:00:00+07:00" };
+  expect(buildBooking(late, outlet, [service], now)).toMatchObject({ field: "pickupAt" });
+  expect(bookingSchema.safeParse({ ...input, distanceKm: 999 }).success).toBe(true);
+  expect(buildBooking({ ...input, distanceKm: 999 }, outlet, [service], now).row).toMatchObject({ estimated_distance_km: null, delivery_fee: 0 });
+  expect(bookingSchema.safeParse({ ...late, distanceKm: 999 }).success).toBe(false);
+});

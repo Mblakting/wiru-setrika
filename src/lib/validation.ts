@@ -11,7 +11,7 @@ export const bookingSchema = z.object({
   name: z.string().trim().min(2, "Isi nama minimal 2 huruf").max(60),
   whatsapp: z.string().max(20).refine((v) => normalizeWa(v) !== null, "Nomor WA tidak dikenali, contoh 0812xxxxxxx"),
   method: z.enum(["antar_sendiri", "antar_jemput"]),
-  distanceKm: z.number().min(0).max(MAX_KM, `Jarak paling jauh ${MAX_KM} km`).nullable(),
+  distanceKm: z.number().nullable(),
   address: z.string().trim().max(200),
   pickupAt: z.iso.datetime({ offset: true }).nullable(),
   items: z.array(z.object({ serviceId: z.uuid(), qty: z.number() })).min(1).max(20),
@@ -19,7 +19,9 @@ export const bookingSchema = z.object({
   consent: z.literal(true, "Persetujuan wajib dicentang"),
   website: z.string().max(200),
 }).superRefine((v, ctx) => {
+  // antar sendiri: jarak diabaikan, buildBooking menyimpannya sebagai null
   if (v.method !== "antar_jemput") return;
+  if (v.distanceKm !== null && (v.distanceKm < 0 || v.distanceKm > MAX_KM)) ctx.addIssue({ code: "custom", path: ["distanceKm"], message: `Jarak diisi 0 sampai ${MAX_KM} km` });
   if (v.address.length < 5) ctx.addIssue({ code: "custom", path: ["address"], message: "Isi alamat jemput" });
   if (v.distanceKm === null) ctx.addIssue({ code: "custom", path: ["distanceKm"], message: "Isi perkiraan jarak" });
   if (!v.pickupAt) ctx.addIssue({ code: "custom", path: ["pickupAt"], message: "Pilih jadwal jemput" });

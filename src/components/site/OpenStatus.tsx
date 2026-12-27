@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { isAlwaysOpen, openLabel, type Opening } from "@/lib/schedule";
 
 export function OpenStatus({ opening }: { opening: Opening[] }) {
-  const [label, setLabel] = useState(isAlwaysOpen(opening) ? "Buka 24 jam" : "");
+  const [label, setLabel] = useState(isAlwaysOpen(opening) ? "Terima order 24 jam" : "");
   useEffect(() => {
     const id = setTimeout(() => setLabel(openLabel(new Date(), opening)));
     return () => clearTimeout(id);

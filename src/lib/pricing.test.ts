@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { billedQty, deliveryFee, estimate, type Service } from "./pricing";
+import { billedQty, deliveryFee, estimate, farRateText, type Service } from "./pricing";
 
 const s: Service = { id: "1", slug: "setrika-kiloan", name: "Setrika Kiloan", category: "kiloan", unit: "kg", price: 4000, min_qty: 3, duration_mode: "per_kg", duration_hours: null, duration_hours_per_kg: 3, verification_status: "pending" };
 const rules = { free_radius_km: 10, delivery_rate_per_km: 1000, delivery_rate_per_kg: null };
@@ -15,7 +15,7 @@ test("batas input", () => {
   for (const bad of [0, 0.4, 50.1, NaN]) expect(of(bad).total).toBeNull();
 });
 
-test("ongkir: gratis sampai 10 km, sisanya menunggu keputusan pemilik", () => {
+test("ongkir: gratis sampai 10 km, sisanya sesuai rumus yang dipilih", () => {
   expect(deliveryFee(rules, "antar_jemput", 10, 5)).toBe(0);
   expect(deliveryFee(rules, "antar_jemput", 12, 5)).toBeNull();
   expect(deliveryFee({ ...rules, delivery_rate_per_kg: false }, "antar_jemput", 20, 5)).toBe(10000);
@@ -23,4 +23,14 @@ test("ongkir: gratis sampai 10 km, sisanya menunggu keputusan pemilik", () => {
   expect(deliveryFee({ ...rules, delivery_rate_per_kg: true }, "antar_jemput", 12, 3.5)).toBe(7000);
   expect(deliveryFee(rules, "antar_sendiri", null, 5)).toBe(0);
   expect(deliveryFee(rules, "antar_jemput", 51, 5)).toBeNull();
+});
+
+test("rumus per km: 12 km = Rp2.000", () => {
+  expect(deliveryFee({ ...rules, delivery_rate_per_kg: false }, "antar_jemput", 12, 5)).toBe(2000);
+  expect(farRateText({ ...rules, delivery_rate_per_kg: false })).toBe("tambah Rp1.000 per km");
+  expect(farRateText(rules)).toBe("ongkirnya dikonfirmasi lewat WA");
+});
+
+test("rumus per kg tidak pernah gratis di luar radius untuk pesanan satuan", () => {
+  expect(deliveryFee({ ...rules, delivery_rate_per_kg: true }, "antar_jemput", 12, 0)).toBe(2000);
 });

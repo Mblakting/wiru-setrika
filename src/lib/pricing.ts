@@ -25,7 +25,7 @@ export function deliveryFee(rules: DeliveryRules, method: Method, km: number | n
   if (km <= rules.free_radius_km) return 0;
   if (rules.delivery_rate_per_km === null || rules.delivery_rate_per_kg === null) return null;
   const extra = Math.ceil(km - rules.free_radius_km - 1e-9);
-  return Math.round(extra * rules.delivery_rate_per_km * (rules.delivery_rate_per_kg ? kg : 1));
+  return Math.round(extra * rules.delivery_rate_per_km * (rules.delivery_rate_per_kg ? Math.max(kg, 1) : 1));
 }
 
 export function estimate(items: { service: Service; qty: number }[], delivery?: { rules: DeliveryRules; method: Method; km: number | null }) {
@@ -44,4 +44,11 @@ export function estimate(items: { service: Service; qty: number }[], delivery?: 
   const fee = delivery ? deliveryFee(delivery.rules, delivery.method, delivery.km, kg) : 0;
   // total tidak memasukkan ongkir yang belum diketahui
   return { lines, fee, total: valid ? subtotalSum + (fee ?? 0) : null, hours: valid ? (hours as number | null) : null };
+}
+
+/** Kalimat tarif di luar radius gratis. */
+export function farRateText(rules: DeliveryRules) {
+  if (rules.delivery_rate_per_km === null || rules.delivery_rate_per_kg === null) return "ongkirnya dikonfirmasi lewat WA";
+  const rate = new Intl.NumberFormat("id-ID").format(rules.delivery_rate_per_km);
+  return `tambah Rp${rate} per km${rules.delivery_rate_per_kg ? " per kg" : ""}`;
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { OpenStatus } from "./OpenStatus";
 import { waLink } from "@/lib/wa";
+import { farRateText } from "@/lib/pricing";
 import type { Outlet } from "@/lib/supabase/public";
 
 const wrap = "mx-auto max-w-[1152px] px-4 md:px-8 xl:px-0";
@@ -15,7 +16,7 @@ export function InfoSections({ outlet }: { outlet: Outlet }) {
           {outlet.service_area && (
             <div>
               <h2 className="text-xl font-semibold">Area antar-jemput</h2>
-              <p className="mt-2 text-ink-2">{outlet.service_area}. Gratis sampai {outlet.free_radius_km} km.</p>
+              <p className="mt-2 text-ink-2">{outlet.service_area}. Gratis sampai {outlet.free_radius_km} km, lebih jauh {farRateText(outlet)}.</p>
             </div>
           )}
           <div>

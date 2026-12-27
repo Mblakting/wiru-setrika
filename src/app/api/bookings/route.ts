@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     if (outlet.error || services.error) throw outlet.error ?? services.error;
 
     const built = buildBooking(parsed.data, outlet.data as BookingOutlet, services.data as Service[], new Date());
-    if (!built.row) return Response.json({ error: "validasi", fields: { items: built.error } }, { status: 400 });
+    if (!built.row) return Response.json({ error: "validasi", fields: { [built.field]: built.error } }, { status: 400 });
 
     // booking_code dibuat database; ulangi bila bentrok
     for (let attempt = 0; attempt < 3; attempt++) {

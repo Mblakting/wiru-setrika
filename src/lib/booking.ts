@@ -8,19 +8,19 @@ export type BookingOutlet = DeliveryRules & { work_start: string; work_end: stri
 export function buildBooking(input: BookingInput, outlet: BookingOutlet, services: Service[], now: Date) {
   const picked = input.items.map((i) => ({ service: services.find((s) => s.id === i.serviceId), qty: i.qty }));
   if (picked.some((p) => !p.service || p.service.price === null) || new Set(input.items.map((i) => i.serviceId)).size !== input.items.length) {
-    return { error: "Layanan tidak tersedia" } as const;
+    return { field: "items", error: "Layanan tidak tersedia" } as const;
   }
   const delivery = input.method === "antar_jemput";
   const pickup = delivery ? new Date(input.pickupAt!) : null;
   // toleransi 5 menit untuk selisih jam perangkat; paling jauh 14 hari
   if (pickup && (pickup.getTime() < now.getTime() - 5 * 60_000 || pickup.getTime() > now.getTime() + 14 * 86400_000)) {
-    return { error: "Jadwal jemput harus antara sekarang dan 14 hari ke depan" } as const;
+    return { field: "pickupAt", error: "Jadwal jemput harus antara sekarang dan 14 hari ke depan" } as const;
   }
   const km = delivery ? input.distanceKm : null;
   const result = estimate(picked as { service: Service; qty: number }[], { rules: outlet, method: input.method, km });
-  if (result.total === null) return { error: "Berat atau jumlah di luar batas" } as const;
+  if (result.total === null) return { field: "items", error: "Berat atau jumlah di luar batas" } as const;
   const done = result.hours === null ? null : doneAt(pickup ?? now, result.hours, outlet);
-  if (!done) return { error: "Lama pengerjaan belum diatur" } as const;
+  if (!done) return { field: "items", error: "Lama pengerjaan belum diatur" } as const;
   const kg = result.lines.reduce((a, l) => a + (l.service.unit === "kg" ? l.billed! : 0), 0);
   return {
     row: {
