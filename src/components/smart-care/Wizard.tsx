@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { careAdvice, conditions, fabrics, type Condition, type Fabric } from "@/lib/care-rules";
-import { rupiah, waktu } from "@/lib/format";
+import { qtyLabel, rupiah, waktu } from "@/lib/format";
 import { estimate, type Service } from "@/lib/pricing";
 import { doneAt } from "@/lib/schedule";
 import { waLink } from "@/lib/wa";
@@ -38,7 +38,7 @@ export function Wizard({ service, work, whatsapp, brand }: { service: Service | 
   const label = (list: readonly (readonly [string, string])[], id: string) => list.find((x) => x[0] === id)?.[1].toLowerCase();
 
   if (step === 4 && advice) {
-    const ask = `Halo ${brand}, saya mau tanya: ${label(fabrics, fabric)}, kondisi ${label(conditions, condition)}, sekitar ${kg} kg. Bisa disetrika?`;
+    const ask = `Halo ${brand}, saya mau tanya: ${label(fabrics, fabric)}, kondisi ${label(conditions, condition)}, sekitar ${qtyLabel(qty, "kg")}. Bisa disetrika?`;
     return (
       <div className="lurik-top mt-8 rounded-b-card bg-surface p-4 shadow-nota md:p-6">
         <h2 className="font-display text-xl font-semibold">{advice.confirm ? "Tanyakan dulu sebelum antar" : "Bisa setrika kiloan"}</h2>

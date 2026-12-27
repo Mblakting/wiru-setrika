@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Minus, Plus, X } from "lucide-react";
-import { MAX_KM, estimate, type Method, type Service } from "@/lib/pricing";
+import { MAX_KM, estimate, farRateText, type Method, type Service } from "@/lib/pricing";
 import Link from "next/link";
-import { doneAt } from "@/lib/schedule";
+import { doneAt, hoursPerDay, workWeek } from "@/lib/schedule";
 import { durationLabel, qtyLabel, rupiah, waktu } from "@/lib/format";
 import { feeLabel, orderMessage, waLink } from "@/lib/wa";
 import type { Outlet } from "@/lib/supabase/public";
@@ -42,7 +42,7 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
 
   const cheapest = priced.filter((s) => s.category === "kiloan").sort((a, b) => a.price! - b.price!)[0];
   const duration = (s: Service) =>
-    s.duration_mode === "per_kg" ? (s.duration_hours_per_kg === null ? null : `± ${s.duration_hours_per_kg} jam per kg`) : s.duration_hours === null ? null : durationLabel(s.duration_hours, 12);
+    s.duration_mode === "per_kg" ? (s.duration_hours_per_kg === null ? null : `± ${s.duration_hours_per_kg} jam per kg`) : s.duration_hours === null ? null : durationLabel(s.duration_hours, hoursPerDay(workWeek(outlet.work_start, outlet.work_end), false));
   const facts = [
     cheapest && ["Tarif", `${rupiah(cheapest.price!)} per ${cheapest.unit}, min. ${qtyLabel(cheapest.min_qty, cheapest.unit)}`],
     cheapest && duration(cheapest) && ["Lama", `${duration(cheapest)}, disetrika ${outlet.work_start.replace(":", ".")}-${outlet.work_end.replace(":", ".")}`],
@@ -146,7 +146,7 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
               <div className="mt-1">
                 <label htmlFor="jarak" className="text-[.8125rem] text-muted">Perkiraan jarak dari Kec. Ngawen (km)</label>
                 <input id="jarak" inputMode="decimal" value={distance} onChange={(e) => setDistance(e.target.value)} aria-invalid={kmInvalid} className="tabular mt-1 h-11 w-full rounded-control border border-line-strong px-3 text-base aria-invalid:text-danger" />
-                <p className={`mt-1 text-[.8125rem] ${kmInvalid ? "text-danger" : "text-muted"}`}>{kmInvalid ? `Isi 0 sampai ${MAX_KM} km` : `Gratis sampai ${outlet.free_radius_km} km. Ongkir final dikonfirmasi saat jemput.`}</p>
+                <p className={`mt-1 text-[.8125rem] ${kmInvalid ? "text-danger" : "text-muted"}`}>{kmInvalid ? `Isi 0 sampai ${MAX_KM} km` : `Gratis sampai ${outlet.free_radius_km} km, lebih jauh ${farRateText(outlet)}. Ongkir final dikonfirmasi saat jemput.`}</p>
               </div>
             )}
           </fieldset>

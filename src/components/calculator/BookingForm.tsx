@@ -16,7 +16,12 @@ export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsap
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState("");
   const [done, setDone] = useState<{ bookingCode: string; estimatedTotal: number; estimatedDone: string; deliveryFee: number | null } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"" | "kode" | "link">("");
+  // batas jadwal jemput dalam WIB, sama dengan yang dicek server
+  const [range] = useState(() => {
+    const wib = (ms: number) => new Date(ms + 7 * 3600_000).toISOString().slice(0, 16);
+    return { min: wib(Date.now()), max: wib(Date.now() + 14 * 86400_000) };
+  });
   const heading = useRef<HTMLHeadingElement>(null);
   const pickup = draft.method === "antar_jemput";
   useEffect(() => heading.current?.focus(), [done]);
@@ -52,6 +57,8 @@ export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsap
     }
   }
 
+  const copy = (what: "kode" | "link", value: string) => navigator.clipboard?.writeText(value).then(() => setCopied(what), () => {});
+
   if (done) {
     const message = orderMessage({ ...draft.order, code: done.bookingCode, total: done.estimatedTotal, fee: done.deliveryFee, done: waktu(new Date(done.estimatedDone)) });
     return (
@@ -62,7 +69,8 @@ export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsap
         <p className="tabular mt-3 text-ink-2">Estimasi {rupiah(done.estimatedTotal)}{done.deliveryFee === null ? " belum termasuk ongkir" : ""}, selesai sekitar {waktu(new Date(done.estimatedDone))}</p>
         <div className="mt-4 grid gap-2">
           {whatsapp && <a href={waLink(whatsapp, message)} target="_blank" rel="noopener noreferrer" className={primary}>Kirim ke WhatsApp</a>}
-          <button type="button" className={secondary} onClick={() => navigator.clipboard?.writeText(done.bookingCode).then(() => setCopied(true), () => {})}>{copied ? "Kode tersalin" : "Salin kode"}</button>
+          <button type="button" className={secondary} onClick={() => copy("kode", done.bookingCode)}>{copied === "kode" ? "Kode tersalin" : "Salin kode"}</button>
+          <button type="button" className={secondary} onClick={() => copy("link", `${window.location.origin}/tracking#${done.bookingCode}`)}>{copied === "link" ? "Link tersalin" : "Salin link lacak"}</button>
           <Link href={`/tracking#${done.bookingCode}`} className={secondary}>Lacak pakaian</Link>
         </div>
       </div>
@@ -83,7 +91,7 @@ export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsap
       {input("name", "Nama", { autoComplete: "name", maxLength: 60, readOnly: busy })}
       {input("whatsapp", "Nomor WA", { type: "tel", autoComplete: "tel", maxLength: 20, readOnly: busy })}
       {pickup && input("address", "Alamat jemput", { autoComplete: "street-address", maxLength: 200, readOnly: busy })}
-      {pickup && input("pickupAt", "Jadwal jemput (WIB)", { type: "datetime-local", readOnly: busy })}
+      {pickup && input("pickupAt", "Jadwal jemput (WIB)", { type: "datetime-local", ...range, readOnly: busy })}
       {input("notes", "Catatan (boleh kosong)", { maxLength: 300, readOnly: busy })}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] size-px" />
       <label className="flex gap-3 text-[.8125rem] text-ink-2">
