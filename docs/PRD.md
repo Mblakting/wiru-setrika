@@ -4,15 +4,15 @@
 
 | Item | Isi |
 |---|---|
-| Status | Draft inisiasi, data mitra belum divalidasi pemilik |
+| Status | Fitur inti selesai dan teruji lokal (27 Des). Data mitra belum divalidasi pemilik |
 | Tanggal inisiasi | Sabtu, 26 Desember 2026 |
-| Versi | 0.2 |
+| Versi | 0.3 |
 | Owner / Lead | Rahmad Tegar Yurianto, XII PPLG B, SMKN 2 Klaten |
 | Anggota | [isi sesuai formulir pendaftaran] |
 | Nama usaha | Wiru Setrika (nama baru, diambil dari wiru: lipatan rapi pada kain jarik) |
 | Mitra | Usaha rumahan di Kecamatan Ngawen, Klaten. Pemilik dan hubungannya dengan tim: [isi apa adanya] |
 | Data dari pemilik (26 Des) | Setrika saja Rp4.000/kg, antar-jemput seluruh Klaten, WA +62 815-5369-0671 |
-| Belum diketahui | Lama pengerjaan, minimal kg, pembulatan, ongkir, arti "buka 24 jam" |
+| Menunggu konfirmasi pemilik | Minimal 3 kg, ± 3 jam/kg, radius 10 km, ongkir Rp1.000 per km lebih |
 | Tujuan 1 | Menang VibeIT 2026: Vibe Coding Landing Page UMKM (Informatika UII) |
 | Tujuan 2 | Portofolio rekayasa yang matang untuk bekal studi D4 TRPL SV UGM / D4 TRO SV UNDIP |
 
@@ -27,27 +27,21 @@
 
 Portofolio SNBP diwajibkan untuk prodi seni dan olahraga, jadi repo ini tidak diunggah sebagai berkas portofolio untuk TRPL atau TRO. Nilainya untuk SNBP datang dari prestasi (bila menang, sertifikatnya), dan untuk jangka panjang sebagai bukti kemampuan saat wawancara, magang, atau beasiswa. Konfirmasi aturan prestasi ke guru BK dan laman resmi SNPMB.
 
-### Aturan berlaku sejak 27 Des (Tahap 2)
-
-Bagian ini mengalahkan bagian lain di dokumen ini bila berbeda.
+### Aturan hitung yang berlaku (27 Des)
 
 | Hal | Aturan |
 |---|---|
 | Tarif | Rp4.000/kg, minimal 3 kg, dibulatkan ke atas per 0,1 kg |
 | Durasi | ± 3 jam per kg, dibulatkan ke atas per jam, hanya berjalan 07.00-19.00 |
 | Order | Diterima 24 jam |
-| Ongkir | 0-10 km gratis. Di atas 10 km dikonfirmasi lewat WA sampai pemilik memilih rumus |
-| Jarak | Diisi pelanggan sebagai perkiraan (maks 50 km), tanpa API peta, tanpa zona |
-| Smart Care | Tiga langkah: bahan, kondisi, berat (`lib/care-rules.ts`) |
-| Skema | `0001_init.sql` lalu `0002_wiru_rules.sql` |
-
-Sudah jadi: booking, pelacakan berkode, `/mitra`, Smart Care. Belum: uji di Supabase, Vercel, dan HP asli; data belum divalidasi pemilik.
+| Ongkir | 0-10 km gratis, lebih jauh Rp1.000 per km (dibulatkan ke atas) |
+| Jarak | Perkiraan pelanggan, maks 50 km, tanpa API peta |
 
 ## 2. Executive Summary dan Alignment Rubrik
 
 Website untuk Wiru Setrika, jasa setrika rumahan di Klaten. Pelanggan melihat tarif, mengisi nota estimasi, lalu mengirim ringkasannya ke WA. Tahap berikutnya menambah booking berkode, pelacakan 4 tahap, dan panel `/mitra`. Ini bukan aplikasi kasir. Jasa yang ditawarkan **setrika saja, tanpa cuci**.
 
-**Status 26 Des:** landing, nota, dan kirim WA sudah jalan. Booking, pelacakan berkode, `/mitra`, dan Smart Care belum.
+**Status 27 Des:** landing, nota, kirim WA, booking, pelacakan berkode, `/mitra`, dan Smart Care sudah jalan di uji lokal. Belum diuji di Supabase, Vercel, dan HP asli.
 
 | Aspek rubrik | Bobot | Fitur | Bukti yang ditunjukkan ke juri |
 |---|---|---|---|
@@ -79,11 +73,9 @@ Problem statement final ditulis setelah jawaban pemilik terkumpul, dengan format
 
 Catat jawaban asli, tanggal, dan siapa penjawabnya. Bila usaha milik sendiri atau keluarga, tulis terus terang di file itu dan di README. Jangan membuat testimoni atau wawancara pihak luar.
 
-Sudah dijawab: jenis jasa, tarif, wilayah, nomor WA. Masih dibutuhkan:
-1. Lama pengerjaan dan minimal kg
-2. "Buka 24 jam" berarti terima pakaian kapan saja, atau juga disetrika 24 jam?
-3. Ongkir antar-jemput dan jam kurir
-4. Pertanyaan pelanggan yang paling sering, dan cara mencatat pesanan sekarang
+Catatan jawaban ada di `docs/riset/wawancara.md`. Masih dibutuhkan:
+1. Konfirmasi tertulis untuk aturan hitung di bagian 1
+2. Pertanyaan pelanggan yang paling sering, dan cara mencatat pesanan sekarang
 
 ### Data yang butuh izin tertulis (chat WA cukup)
 
@@ -92,7 +84,7 @@ Sudah dijawab: jenis jasa, tarif, wilayah, nomor WA. Masih dibutuhkan:
 - [ ] Nomor WA yang boleh tampil publik
 - [ ] Jam buka dan hari libur
 - [ ] Daftar layanan, tarif, berat minimum, durasi
-- [ ] Zona dan ongkir antar-jemput
+- [ ] Radius gratis dan tarif ongkir
 - [ ] Foto tempat kerja, proses, dan hasil (tanpa wajah pelanggan, nota bernama, atau label alamat)
 - [ ] Nama atau wajah pemilik di situs, video, dan poster
 - [ ] Publikasi di repo GitHub publik dan YouTube
@@ -102,7 +94,7 @@ Sudah dijawab: jenis jasa, tarif, wilayah, nomor WA. Masih dibutuhkan:
 
 Jangan tampilkan alamat rumah lengkap atau nomor pribadi di situs, repo, video, atau poster. Cukup kelurahan atau kecamatan, dan nomor WA yang memang disiapkan untuk publik. **Minggu 27 Des pukul 18.00** semua jawaban di atas sudah terisi.
 
-Selama `verification_status = 'pending'`, situs menampilkan label "Data simulasi / belum divalidasi pemilik".
+Selama `verification_status = 'pending'`, situs menampilkan label "Data belum divalidasi pemilik".
 
 ## 4. Pengguna dan User Flow
 
@@ -129,13 +121,9 @@ WA masuk berisi ringkasan ──> login /mitra ──> "Diterima" saat pakaian t
 
 ## 5. Scope dan Prioritas
 
-**Sudah jadi:** landing, tarif, area, kontak, FAQ, nota estimasi, kirim nota lewat WA, halaman `/tracking` penjelasan.
+**Sudah jadi:** landing, tarif, FAQ, nota estimasi, kirim nota lewat WA, booking berkode, pelacakan berkode, `/mitra` berlogin, Smart Care, metadata Open Graph.
 
-**P0 berikutnya (selesai 29 Des):** booking berkode (`POST /api/bookings`), pelacakan berkode, `/mitra` berlogin.
-
-**P1:** Smart Care setrika, Open Graph, foto asli.
-
-**P2:** saran AI tambahan dengan fallback rule-based, mode demo offline.
+**Belum:** uji di layanan asli dan HP asli, foto asli, validasi pemilik.
 
 **Non-goals:** kasir/POS, pembayaran online, cetak struk, HPP, inventory, akun pelanggan, multi-cabang, notifikasi WA otomatis, pelacakan GPS kurir, CMS untuk edit tarif (edit lewat dashboard Supabase).
 
@@ -149,32 +137,22 @@ WA masuk berisi ringkasan ──> login /mitra ──> "Diterima" saat pakaian t
 - [ ] Semua tautan navigasi menuju section yang benar, peta (hanya bila `maps_url` ada) membuka tab baru, gambar punya `alt`.
 
 ### 6.2 Nota dan Booking
-Aturan hitung (satu sumber: `lib/pricing.ts`):
-1. `kg`: input 0,5 sampai 50. Ditagih = `Math.ceil(Math.max(berat, min_qty) * 10 - 1e-9) / 10`. Minimal yang belum divalidasi tidak diterapkan.
+Satu sumber hitung: `lib/pricing.ts` dan `lib/schedule.ts`.
+1. `kg`: input 0,5 sampai 50. Ditagih = `Math.ceil(Math.max(berat, min_qty) * 10 - 1e-9) / 10`.
 2. `pcs` / `pasang`: bilangan bulat 1 sampai 50.
-3. Total = subtotal + ongkir zona. Bila ongkir belum ada, ditulis "dikonfirmasi lewat WA" dan tidak dihitung.
-4. Jam selesai hanya muncul bila `duration_hours` terisi. `counts_closed_hours = false` berarti jam kerja. Di daftar tarif ditampilkan sebagai "± N hari".
+3. Total = subtotal + ongkir. Bila rumus ongkir belum diisi di database, ditulis "dikonfirmasi lewat WA" dan tidak dihitung.
+4. Jam selesai dihitung di jam kerja (`work_start` sampai `work_end`).
 
-Contoh uji (**angka fiktif**, jam buka 07.00-20.00): 6.000/kg minimal 3 kg, 2 kg menjadi 18.000; mulai Sab 26 Des 17.00 dengan 6 jam kerja selesai Min 27 Des 10.00.
+- Given nota valid, Then "Lanjut booking" menjadi langkah kedua di panel nota, dan "Kirim nota lewat WA" tetap tersedia.
+- Given booking, Then server menghitung ulang dari database, menormalisasi nomor ke `628xx`, memeriksa honeypot dan rate limit, lalu menyimpan snapshot item.
+- Given jadwal jemput di luar sekarang sampai 14 hari, Then pesan muncul di bawah field jadwal.
+- Given booking tersimpan, Then tampil kode, "Kirim ke WhatsApp", "Salin kode", "Salin link lacak", "Lacak pakaian".
 
-- Given nota valid, Then "Kirim nota lewat WA" membuka `wa.me` dengan item, total, metode, dan estimasi.
-- Given nota tidak valid, Then tautan WA tidak ditampilkan.
-- Booking berkode (belum dibuat): server menghitung ulang, menormalisasi nomor ke `628xx`, honeypot, rate limit, snapshot item. Butuh `duration_hours`.
-
-### 6.3 Smart Care Setrika (belum dibuat)
-Dua langkah: **jenis bahan** (katun dan seragam, batik atau lurik, jas, bahan halus) dan **kebutuhan** (santai, butuh cepat). Matriks di `lib/care-rules.ts`:
-
-| Jenis | Rekomendasi | Tips (wajib disetujui pemilik) |
-|---|---|---|
-| Katun, seragam | `setrika-kiloan` | Panas sedang sampai tinggi, ikuti label |
-| Batik, lurik | `setrika-kiloan` dan beri tahu lewat WA | Setrika dari sisi dalam, panas rendah sampai sedang |
-| Jas | `setrika-jas` bila aktif, selain itu tanya WA | Pakai kain pelapis |
-| Bahan halus | Tanya WA | Cek label, sebagian tidak boleh disetrika |
-
-`setrika-express` hanya ditawarkan bila aktif.
+### 6.3 Smart Care Setrika
+Tiga langkah: bahan, kondisi, berat. Aturan di `lib/care-rules.ts`, saran berbasis aturan dan bukan machine learning. Bahan halus, sprei, dan pakaian berpayet diarahkan bertanya lewat WA dulu. Semua 20 kombinasi diuji. Tips perawatan wajib disetujui pemilik.
 
 ### 6.4 Tracking Publik
-- Given kode benar, Then tampil status, waktu tiap tahap, estimasi selesai, ringkasan item, dan metode. Nama, WA, alamat, catatan **tidak pernah** dikirim.
+- Given kode benar, Then tampil status, waktu tiap tahap, estimasi selesai, ringkasan item, dan metode. Nama, WA, alamat, catatan **tidak pernah** dikirim. Tahap akhir tertulis "Siap diambil" atau "Siap diantar" sesuai metode.
 - Given status `dipesan`, Then tampil "Menunggu pakaian kami terima" dan 4 tahap masih kosong. Booking online belum berarti pakaian sudah diterima.
 - Given kode salah, Then pesan sama untuk semua kegagalan: "Kode tidak ditemukan. Periksa lagi 8 karakternya."
 - Given status `dibatalkan`, Then tampil keterangan batal dan kontak usaha.
@@ -190,7 +168,7 @@ Dua langkah: **jenis bahan** (katun dan seragam, batik atau lurik, jas, bahan ha
 - [ ] Setiap perubahan status atau catatan tercatat di `booking_status_logs`. Nyaman dipakai satu tangan di 360px. Ada tombol chat WA pelanggan.
 
 ### 6.6 Konfigurasi Data Asli
-- [ ] Nama, tarif, jam, alamat, WA, zona, FAQ hanya berasal dari `outlet_settings` dan `services`. Tidak ada yang ditulis mati di komponen (cek dengan `grep`).
+- [ ] Nama, tarif, jam, alamat, WA, ongkir, FAQ hanya berasal dari `outlet_settings` dan `services`. Tidak ada yang ditulis mati di komponen (cek dengan `grep`).
 - [ ] Dua proyek Supabase: `dev` memakai `seed.dev.sql` (angka fiktif, nama berawalan "CONTOH"), `prod` memakai `seed.prod.sql` (hanya data yang diketahui, sisanya `null`).
 - [ ] Sebelum submit semua baris aktif di `prod` berstatus `verified` dan dicocokkan ulang dengan pemilik.
 - Given ganti `brand_name` di database, Then seluruh situs berubah setelah revalidasi (60 detik) tanpa ubah kode.
@@ -236,262 +214,33 @@ Supabase sedang mengganti key lama `anon` / `service_role` dengan `publishable` 
 
 ### 7.1 Skema (4 tabel inti + `rate_limits`)
 
-SQL ini sudah diuji di PostgreSQL 16 dengan peran tiruan `anon`, `authenticated`, `service_role` (akses publik ditolak, staf hanya bisa mengubah status, lompat status ditolak). Tetap uji ulang di proyek Supabase asli.
+Sumber tunggal: `supabase/migrations/0001_init.sql` lalu `0002_wiru_rules.sql`. Keduanya diuji di PostgreSQL 16 dengan peran tiruan, belum di proyek Supabase asli.
 
-```sql
--- 0001_init.sql : skema inti, trigger, grant, dan RLS
-create schema if not exists extensions;
-create extension if not exists pgcrypto with schema extensions;
-
-create type public.service_category as enum ('kiloan','satuan','express');
-create type public.verification_status as enum ('pending','verified');
--- 'dipesan' = booking masuk, cucian belum diterima. 4 tahap timeline: diterima s.d. siap.
-create type public.order_status as enum
-  ('dipesan','diterima','disetrika','dikemas','siap','selesai','dibatalkan');
-
-create table public.outlet_settings (
-  id                  smallint primary key default 1 check (id = 1),
-  brand_name          text not null,
-  tagline             text,
-  address             text,
-  service_area        text,   -- wilayah antar-jemput bila ongkir belum per zona
-  maps_url            text check (maps_url is null or maps_url like 'https://%'),
-  whatsapp_number     text check (whatsapp_number is null or whatsapp_number ~ '^62[0-9]{8,13}$'),
-  -- [{"day":0..6 (0=Minggu),"open":"07:00","close":"20:00"}]
-  -- Hari yang tidak tertulis = tutup. Libur mingguan = hapus harinya.
-  -- Buka 24 jam = "open":"00:00","close":"24:00".
-  opening_hours       jsonb not null default '[]' check (jsonb_typeof(opening_hours) = 'array'),
-  -- [{"id":"zona-a","name":"...","fee":5000,"note":"..."}]
-  delivery_zones      jsonb not null default '[]' check (jsonb_typeof(delivery_zones) = 'array'),
-  -- [{"q":"...","a":"..."}]
-  faqs                jsonb not null default '[]' check (jsonb_typeof(faqs) = 'array'),
-  -- false = duration_hours hanya berjalan saat jam buka; true = jam kalender
-  counts_closed_hours boolean not null default false,
-  verification_status public.verification_status not null default 'pending',
-  updated_at          timestamptz not null default now()
-);
-
-create table public.services (
-  id                  uuid primary key default gen_random_uuid(),
-  slug                text not null unique check (slug ~ '^[a-z0-9-]+$'),
-  name                text not null,
-  category            public.service_category not null,
-  unit                text not null check (unit in ('kg','pcs','pasang')),
-  price               integer check (price is null or price >= 0),   -- rupiah; null = belum divalidasi
-  min_qty             numeric(5,1) not null default 1 check (min_qty > 0),
-  duration_hours      integer check (duration_hours is null or duration_hours between 1 and 336),
-  care_note           text,
-  is_active           boolean not null default true,
-  sort_order          smallint not null default 0,
-  verification_status public.verification_status not null default 'pending',
-  check (verification_status = 'pending' or (price is not null and duration_hours is not null))
-);
-create index services_active_idx on public.services (category, sort_order) where is_active;
-
-create function public.generate_booking_code() returns text
-language plpgsql volatile set search_path = '' as $$
-declare
-  alphabet constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';  -- 31 karakter, tanpa 0 O 1 I L
-  result text := '';
-  b int;
-begin
-  while length(result) < 8 loop
-    b := get_byte(extensions.gen_random_bytes(1), 0);
-    if b < 248 then  -- 248 = 31 * 8, buang sisa agar tidak bias
-      result := result || substr(alphabet, (b % 31) + 1, 1);
-    end if;
-  end loop;
-  return result;
-end $$;
-
-create table public.bookings (
-  id              uuid primary key default gen_random_uuid(),
-  booking_code    text not null unique default public.generate_booking_code()
-                  check (booking_code ~ '^[A-HJKMNP-Z2-9]{8}$'),
-  customer_name   text not null check (char_length(btrim(customer_name)) between 2 and 60),
-  customer_wa     text not null check (customer_wa ~ '^628[0-9]{7,12}$'),
-  delivery_method text not null check (delivery_method in ('antar_sendiri','antar_jemput')),
-  zone_id         text,
-  pickup_address  text check (char_length(pickup_address) <= 200),
-  zone_name       text,                                 -- snapshot
-  delivery_fee    integer not null default 0 check (delivery_fee >= 0),  -- snapshot
-  -- snapshot saat booking: [{serviceId, slug, name, unit, qty, unitPrice, subtotal}]
-  items           jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 20),
-  estimated_total integer not null check (estimated_total >= 0),
-  estimated_done  timestamptz not null,
-  pickup_at       timestamptz,
-  notes           text check (char_length(notes) <= 300),
-  status          public.order_status not null default 'dipesan',
-  status_note     text check (char_length(status_note) <= 140),
-  consent_at      timestamptz not null,                 -- diisi server saat persetujuan dicentang
-  completed_at    timestamptz,                          -- diisi trigger saat selesai / dibatalkan
-  created_at      timestamptz not null default now(),
-  updated_at      timestamptz not null default now(),
-  -- coalesce wajib: CHECK yang bernilai NULL dianggap lolos
-  check (delivery_method = 'antar_sendiri' or (
-    char_length(btrim(coalesce(zone_id, ''))) > 0
-    and char_length(btrim(coalesce(zone_name, ''))) > 0
-    and char_length(btrim(coalesce(pickup_address, ''))) >= 5
-    and pickup_at is not null))
-);
-create index bookings_status_created_idx on public.bookings (status, created_at desc);
-
-create table public.booking_status_logs (
-  id         bigint generated always as identity primary key,
-  booking_id uuid not null references public.bookings(id) on delete cascade,
-  status     public.order_status not null,
-  note       text,
-  changed_by uuid,
-  changed_at timestamptz not null default now()
-);
-create index booking_status_logs_booking_idx on public.booking_status_logs (booking_id, changed_at);
-
-create table public.rate_limits (
-  key          text not null,
-  window_start timestamptz not null,
-  hits         integer not null default 1,
-  primary key (key, window_start)
-);
-
-create function public.hit_rate_limit(p_key text, p_limit int, p_window_seconds int)
-returns boolean language plpgsql security definer set search_path = '' as $$
-declare
-  w timestamptz;
-  n int;
-begin
-  if p_window_seconds is null or p_window_seconds <= 0 or p_limit is null or p_limit < 0 then
-    raise exception 'parameter rate limit tidak valid';
-  end if;
-  w := to_timestamp(floor(extract(epoch from now()) / p_window_seconds) * p_window_seconds);
-  insert into public.rate_limits as r (key, window_start) values (p_key, w)
-  on conflict (key, window_start) do update set hits = r.hits + 1
-  returning hits into n;
-  return n <= p_limit;  -- true = masih boleh
-end $$;
-
-create function public.prune_rate_limits() returns void
-language sql security definer set search_path = '' as $$
-  delete from public.rate_limits where window_start < now() - interval '1 hour'
-$$;
-
--- Retensi data pribadi: hapus booking 30 hari setelah selesai atau batal (log ikut terhapus).
-create function public.purge_old_bookings() returns integer
-language sql security definer set search_path = '' as $$
-  with d as (delete from public.bookings where completed_at < now() - interval '30 days' returning 1)
-  select count(*)::int from d
-$$;
-
--- Status hanya boleh maju 1 langkah, mundur 1 langkah (koreksi salah klik), atau dibatalkan lebih awal.
-create function public.guard_status() returns trigger language plpgsql set search_path = '' as $$
-declare
-  flow constant text[] := array['dipesan','diterima','disetrika','dikemas','siap','selesai'];
-begin
-  new.updated_at := now();
-  if new.status is distinct from old.status then
-    if new.status = 'dibatalkan' and old.status in ('dipesan','diterima') then
-      null;  -- diizinkan
-    elsif old.status = 'dibatalkan'
-       or new.status = 'dibatalkan'
-       or abs(array_position(flow, new.status::text) - array_position(flow, old.status::text)) <> 1 then
-      raise exception 'transisi status tidak valid: % -> %', old.status, new.status;
-    end if;
-    -- catatan lama tidak boleh ikut ke tahap berikutnya
-    if new.status_note is not distinct from old.status_note then new.status_note := null; end if;
-    new.completed_at := case when new.status in ('selesai','dibatalkan') then now() end;
-  end if;
-  return new;
-end $$;
-create trigger bookings_guard_status before update on public.bookings
-  for each row execute function public.guard_status();
-
-create function public.log_status() returns trigger
-language plpgsql security definer set search_path = '' as $$
-begin
-  if tg_op = 'INSERT'
-     or new.status is distinct from old.status
-     or new.status_note is distinct from old.status_note then
-    insert into public.booking_status_logs (booking_id, status, note, changed_by)
-    values (new.id, new.status, new.status_note, auth.uid());
-  end if;
-  return new;
-end $$;
-create trigger bookings_log_status after insert or update on public.bookings
-  for each row execute function public.log_status();
-
-create function public.touch_updated_at() returns trigger language plpgsql set search_path = '' as $$
-begin new.updated_at := now(); return new; end $$;
-create trigger outlet_settings_touch before update on public.outlet_settings
-  for each row execute function public.touch_updated_at();
-
--- Staf = user dengan app_metadata.role = 'staff' (tidak bisa diubah oleh user sendiri).
-create function public.is_staff() returns boolean language sql stable set search_path = '' as $$
-  select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'staff', false)
-$$;
-
-alter table public.outlet_settings     enable row level security;
-alter table public.services            enable row level security;
-alter table public.bookings            enable row level security;
-alter table public.booking_status_logs enable row level security;
-alter table public.rate_limits         enable row level security;
-
-revoke all on public.outlet_settings, public.services, public.bookings,
-  public.booking_status_logs, public.rate_limits from anon, authenticated;
-grant select on public.outlet_settings, public.services to anon, authenticated;
-grant select on public.bookings, public.booking_status_logs to authenticated;
-grant update (status, status_note) on public.bookings to authenticated;
-grant all on public.outlet_settings, public.services, public.bookings,
-  public.booking_status_logs, public.rate_limits to service_role;
-grant usage on all sequences in schema public to service_role;
-
-revoke execute on function public.hit_rate_limit(text,int,int) from public, anon, authenticated;
-grant execute on function public.hit_rate_limit(text,int,int) to service_role;
-revoke execute on function public.prune_rate_limits(), public.purge_old_bookings() from public, anon, authenticated;
-grant execute on function public.prune_rate_limits(), public.purge_old_bookings() to service_role;
-
-create policy outlet_read   on public.outlet_settings for select to anon, authenticated using (true);
-create policy services_read on public.services for select to anon, authenticated using (is_active);
-create policy bookings_staff_read   on public.bookings for select to authenticated using (public.is_staff());
-create policy bookings_staff_update on public.bookings for update to authenticated
-  using (public.is_staff()) with check (public.is_staff());
-create policy logs_staff_read on public.booking_status_logs for select to authenticated using (public.is_staff());
-```
+Kolom `status_note` dan `zone_*` / `delivery_zones` adalah cadangan dan tidak dipakai UI. `status_note` sengaja tidak diaktifkan: catatan bebas yang tampil di pelacakan publik berisiko memuat data pribadi.
 
 ### 7.2 Kontrak API
 
-**Keputusan desain:** publik tidak diberi `INSERT` langsung ke `bookings`. Insert lewat `POST /api/bookings`, karena kalau browser boleh insert langsung, siapa pun bisa memalsukan total atau status dan melewati rate limit. Ini lebih ketat daripada rencana awal dan tetap memenuhi tujuannya.
+Publik tidak diberi `INSERT` langsung ke `bookings`, agar total dan status tidak bisa dipalsukan dan rate limit tidak terlewati.
 
 `POST /api/bookings`
 ```json
-{ "name": "Nama Uji", "whatsapp": "08xxxxxxxxxx", "method": "antar_jemput",
-  "zoneId": "zona-a", "address": "Alamat uji", "pickupAt": "2026-12-28T09:00:00+07:00",
+{ "name": "Nama Uji", "whatsapp": "08xxxxxxxxxx", "method": "antar_jemput", "distanceKm": 12,
+  "address": "Alamat uji", "pickupAt": "2026-12-28T09:00:00+07:00",
   "items": [{ "serviceId": "uuid", "qty": 3 }], "notes": "", "consent": true, "website": "" }
 ```
-`website` adalah honeypot (harus kosong). Urutan server:
-1. Tolak bila `Content-Type` bukan `application/json` atau `Origin` bukan domain sendiri (415 / 403).
-2. Validasi Zod, honeypot, `hit_rate_limit`.
-3. Setiap layanan harus `is_active`, `price` dan `duration_hours` tidak `null`.
-4. `pickupAt` wajib hanya untuk `antar_jemput` dan tidak boleh di masa lalu. Untuk `antar_sendiri` diabaikan.
-5. Hitung, lalu insert beserta snapshot `items`, `zone_name`, `delivery_fee`, `consent_at`.
-6. Bila error `23505` pada `booking_code`, ulangi insert, maksimal 3 kali.
+Untuk `antar_sendiri`, jarak, alamat, dan jadwal diabaikan. `website` adalah honeypot. Batas 10 percobaan valid per 10 menit per IP.
 
 | Status | Body |
 |---|---|
-| 201 | `{ "bookingCode", "estimatedTotal", "estimatedDone" }` |
+| 201 | `{ "bookingCode", "estimatedTotal", "estimatedDone", "deliveryFee" }` |
 | 400 | `{ "error": "validasi", "fields": {} }` |
+| 403 / 415 | origin asing / bukan JSON |
 | 429 | `{ "error": "terlalu_sering" }` |
 | 503 | `{ "error": "gagal_simpan" }` |
 
-`POST /api/track` dengan `{ "code": "XXXXXXXX" }` (60 permintaan per 10 menit per IP, longgar karena Wi-Fi Expo berbagi IP)
-```json
-{ "status": "disetrika", "estimatedDone": "ISO-8601", "method": "antar_sendiri",
-  "items": [{ "name": "Nama layanan", "qty": 3, "unit": "kg" }],
-  "timeline": [{ "status": "diterima", "at": "ISO-8601" }] }
-```
-Kode salah: 404 `{ "error": "tidak_ditemukan" }`. Route hanya `select` kolom yang dikembalikan.
+`POST /api/track` dengan `{ "code": "XXXXXXXX" }`, batas 60 per 10 menit per IP (Wi-Fi Expo berbagi IP). Mengembalikan `status`, `estimatedDone`, `method`, `items`, `timeline`. Kode salah: 404.
 
-Kunci rate limit = `sha256(RATE_LIMIT_SALT + ip)`, IP mentah tidak disimpan. `ip` = elemen pertama `x-forwarded-for`, fallback `local` hanya di development. Di produksi, `RATE_LIMIT_SALT` kosong harus membuat request gagal. Panggil `prune_rate_limits()` sesekali dari route.
-
-**Timeline publik** (`lib/timeline.ts`): baca log urut waktu dan catat waktu sebuah tahap hanya saat status **maju** ke tahap itu. Tampilkan tahap yang posisinya tidak melewati status sekarang. Dengan begitu mundur (koreksi salah klik) dan ubah catatan tidak menggeser waktu atau menggandakan tahap. Uji: `diterima 09.00, disetrika 09.05, diterima 09.06, disetrika 10.00` menghasilkan diterima 09.00 dan disetrika 10.00.
+Kunci rate limit = `sha256(RATE_LIMIT_SALT + scope + ip)`. Di produksi, booking dan pelacakan nonaktif bila salt kosong. Waktu tiap tahap diambil saat status terakhir **maju** ke tahap itu (`lib/timeline.ts`), sehingga koreksi salah klik tidak menggandakan tahap.
 
 ### 7.3 Matriks RLS
 
@@ -550,7 +299,7 @@ Semua anggota menulis prompt log modulnya sendiri.
 | Fondasi | Migrasi jalan di dev dan prod, uji akses 7.3 lulus, URL Vercel hidup |
 | Landing | AC 6.1 lulus, tidak ada data ditulis mati |
 | Booking | AC 6.2 lulus, unit test hijau, WA terbuka di HP asli |
-| Smart Care | 8 kombinasi teruji |
+| Smart Care | 20 kombinasi teruji |
 | Tracking dan mitra | AC 6.4 dan 6.5 lulus, respons diperiksa di tab Network |
 | Dokumen | Prompt log terisi, README lengkap |
 

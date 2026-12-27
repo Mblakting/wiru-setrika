@@ -31,3 +31,12 @@
 - **Yang salah lalu diperbaiki:** satu harapan tes jadwal salah hitung (kode benar); wizard berhenti di langkah 3 bila layanan tidak tersedia; teks persetujuan data diperjelas.
 - **Verifikasi:** lint, tsc, 19 tes, build. Migrasi dan seed di PostgreSQL 16 dengan peran tiruan (publik ditolak membaca booking). Alur di browser 360 dan 1280 dengan server tiruan REST/Auth di atas database yang sama: booking, lacak tanpa data pribadi, non-staf ditolak, maju, kembalikan, batal, keluar, rate limit. **Belum:** Supabase asli, PostgREST, Auth asli, Vercel, HP asli.
 - **Commit:** lihat `git log`.
+
+Hash commit Tahap 2: `c0fc9a5`, `913b2f3`, `a5a67df`, `181f3c3`, `dbf6a88`, `e12eb28`, `d759c7e`.
+
+## 2026-12-27: Perbaikan dari tinjauan
+- **Alat:** tinjauan kode dari asisten AI lain yang ditempel Lead, dikerjakan dengan Claude.
+- **Prompt inti:** ongkir Rp1.000 per km lebih; perbaiki error jadwal, label awal, ongkir Rp0, sesi non-staf, filter mitra; tambah salin link, metode di pelacakan, Open Graph, header; sinkronkan dokumen.
+- **Keputusan:** `status_note` tidak diaktifkan. Header `apikey` saja dipertahankan sesuai dokumen Supabase, tanpa perubahan kode.
+- **Verifikasi:** lint, tsc, 22 tes, build. Alur diulang di browser 360 px dengan server tiruan di atas PostgreSQL 16: ongkir 12 km Rp2.000, error jadwal di field jadwal, salin link, "Siap diantar", non-staf tanpa sisa sesi, filter bertahan, tanpa error konsol. **Belum:** layanan asli dan HP asli.
+- **Commit:** `f613e7d`, `93f939c`, `2484995`, `3d8ef0b`.

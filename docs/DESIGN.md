@@ -170,7 +170,7 @@ Sudut atas `lurik-top` siku, seperti sobekan nota.
 | 6 | FAQ (sembunyikan bila kosong) | Jawab keraguan |
 | 7 | Footer dan catatan privasi | Kepercayaan |
 
-Di 1024px ke atas hero dua kolom, fakta usaha mengisi bawah kolom kiri. Di HP fakta disembunyikan agar nota cepat terlihat. `/tracking` kini berisi penjelasan dan tombol WA; `/mitra` belum dibuat dan tautannya baru dipasang setelah halamannya ada. Form booking kelak menjadi langkah 2 di panel nota.
+Di 1024px ke atas hero dua kolom, fakta usaha mengisi bawah kolom kiri. Di HP fakta disembunyikan agar nota cepat terlihat. `/tracking` menampilkan tahap berdasarkan kode. `/mitra` berlogin. Booking adalah langkah 2 di panel nota.
 
 ## 6. Komponen dan State
 
@@ -198,14 +198,6 @@ Di 1024px ke atas hero dua kolom, fakta usaha mengisi bawah kolom kiri. Di HP fa
 - empty: "Pilih layanan untuk mulai menghitung"
 - error: "Berat diisi 0,5 sampai 50 kg" atau "Jumlah diisi 1 sampai 50" di bawah field, total disembunyikan
 - data belum lengkap: "Jam selesai belum ditentukan", tombol booking diganti "Tanya lewat WA"
-
-**Zone Selector** (radio list, bukan peta)
-- default: nama zona, cakupan, ongkir
-- hover: latar `sunken`
-- focus-visible: outline pada baris
-- loading: skeleton 3 baris
-- empty: "Antar-jemput belum tersedia, antar langsung ke tempat kami"
-- error: "Pilih zona dulu". Terpilih: latar `nila-soft` + tanda centang
 
 **Smart Care Wizard**
 - default: satu pertanyaan per layar, pilihan berupa kartu radio 56px

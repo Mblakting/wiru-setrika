@@ -12,4 +12,6 @@ Dicatat 26 Des 2026 dari jawaban yang disampaikan Lead. Penjawab dan hubungan pe
 
 Tambahan 26 Des (disampaikan Lead): antar-jemput "gratis ongkir"; "terima order 24 jam", diproses bila masuk antara 07.00 dan 19.00. Aturan 3 kg, 3 jam/kg, dan batas 10 km berasal dari brief Tahap 2 yang dikirim Lead; konfirmasi ke pemilik: [isi].
 
-Belum ditanyakan: rumus ongkir di atas 10 km, pertanyaan pelanggan tersering, cara mencatat pesanan.
+27 Des: Lead memilih Rp1.000 per km di atas 10 km. Konfirmasi pemilik: [isi].
+
+Belum ditanyakan: pertanyaan pelanggan tersering, cara mencatat pesanan.
