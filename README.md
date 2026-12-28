@@ -1,101 +1,120 @@
 # Wiru Setrika
 
-Landing page jasa setrika rumahan di Kecamatan Ngawen, Klaten. Karya untuk VibeIT 2026.
+Landing page dan alur booking untuk jasa setrika rumahan di Kecamatan Ngawen, Klaten. Proyek ini disiapkan untuk **VibeIT 2026 — Vibe Coding Landing Page UMKM, Informatics Expo UII**. “Wiru” berarti lipatan rapi pada kain jarik.
 
-"Wiru" adalah lipatan rapi pada kain jarik, dikerjakan teliti sebelum kain dipakai.
+## Demo dan status
 
-## Masalah
-Dari catatan pemilik (`docs/riset/wawancara.md`): usaha menjual jasa setrika Rp4.000/kg untuk seluruh Klaten dan belum punya nama usaha. Masalah pelanggan yang lain (menanyakan tarif, status, dan keamanan bahan) masih **hipotesis** yang belum dikonfirmasi.
+- Situs produksi: **BELUM DEPLOY / URL BELUM TERSEDIA**
+- Video YouTube: **BELUM DIUNGGAH / URL BELUM TERSEDIA**
+- Repositori: [Mblakting/wiru-setrika](https://github.com/Mblakting/wiru-setrika)
 
-## Demo
-- Situs: [isi URL]
-- Video: [isi URL]
+Catatan usaha di [`docs/riset/wawancara.md`](docs/riset/wawancara.md) menyebut jasa setrika saja dengan tarif Rp4.000/kg dan area seluruh Klaten. Hubungan narasumber dengan tim dan beberapa aturan operasional belum dikonfirmasi langsung oleh pemilik. Pertanyaan pelanggan yang sering muncul masih hipotesis.
 
 ## Fitur
-- Tarif, area, jam, kontak, dan FAQ dari Supabase
-- Nota estimasi: minimal 3 kg, ± 3 jam per kg, disetrika 07.00-19.00, order diterima 24 jam
-- Ongkir gratis sampai 10 km, lebih jauh Rp1.000 per km
-- Booking berkode 8 karakter, total dihitung ulang di server
-- Pelacakan `/tracking#KODE` tanpa menampilkan data pribadi
-- Panel `/mitra` berlogin untuk mengubah tahap
-- `/smart-care` "Cek Sebelum Setrika", saran berbasis aturan (bukan machine learning)
 
-## Arsitektur
+- Kalkulator nota sebelum antar: minimum 3 kg, perkiraan 3 jam/kg, proses pukul 07.00–19.00, order diterima kapan saja.
+- Ongkir antar-jemput gratis sampai 10 km; selebihnya Rp1.000 per km lebih, dibulatkan ke atas. **Rumus ini keputusan tim dan BELUM DIKONFIRMASI pemilik.**
+- Booking dengan kode acak 8 karakter; harga, jadwal, dan ongkir dihitung ulang di server.
+- Pelacakan melalui `/tracking#KODE`. Kode berada di fragment URL sehingga tidak ikut dikirim saat halaman diminta; respons publik tidak berisi nama, WA, alamat, atau catatan pelanggan.
+- `/smart-care`: panduan bahan berbasis aturan, bukan model AI atau diagnosis profesional.
+- `/mitra`: panel staf dengan Supabase Auth dan RLS; perubahan status dibatasi satu tahap dan dicatat.
+
+## Arsitektur dan keamanan
+
 ```mermaid
 flowchart LR
-  P[Pelanggan] --> N[Next.js]
-  N -- baca tarif, publishable key --> DB[(Supabase Postgres + RLS)]
-  N -- /api/bookings dan /api/track, secret key --> DB
-  M[Staf /mitra] -- login Supabase Auth --> N
-  N -- sesi staf, tunduk RLS --> DB
-  P -. kirim nota .-> WA[WhatsApp]
+  C[Pelanggan] --> W[Next.js]
+  W -->|data outlet, publishable key| DB[(Supabase Postgres + RLS)]
+  W -->|booking, track; secret hanya server| DB
+  S[Staf] -->|Supabase Auth| W
+  W -->|sesi staf + RLS| DB
+  C -. nota yang dibagikan .-> WA[WhatsApp]
 ```
 
-## Akses data (RLS)
-| Tabel | Publik | Login non-staf | Staf | Server |
+| Tabel | Anon | User non-staf | Staf | Server admin |
 |---|---|---|---|---|
-| `outlet_settings` | baca | baca | baca | penuh |
-| `services` | baca yang aktif | baca yang aktif | baca yang aktif | penuh |
-| `bookings` | tidak ada | 0 baris | baca, ubah status | penuh |
-| `booking_status_logs` | tidak ada | 0 baris | baca | penuh |
-| `rate_limits` | tidak ada | tidak ada | tidak ada | penuh |
+| `outlet_settings` | Baca | Baca | Baca | Akses server |
+| `services` | Baca yang aktif | Baca yang aktif | Baca yang aktif | Akses server |
+| `bookings` | Tidak ada baris | Tidak ada baris | Baca; ubah `status` dan `status_note` | Akses server |
+| `booking_status_logs` | Tidak ada baris | Tidak ada baris | Baca | Akses server |
+| `rate_limits` | Tidak ada akses | Tidak ada akses | Tidak ada akses | Akses server |
 
-## Aturan Smart Care
-| Jawaban | Saran |
+Tabel sensitif memakai RLS. Pelacakan server memilih kolom publik tertentu. Route menolak origin lintas situs, membatasi request, dan tidak mengembalikan detail SQL. Header keamanan memasang CSP yang mengizinkan Supabase hanya dari origin konfigurasi, dengan inline script/style yang dipakai Next.js.
+
+### Aturan Smart Care
+
+| Input | Saran aplikasi |
 |---|---|
-| Sutra, brokat, atau tipis | Tanya dulu lewat WA |
-| Sprei atau sarung bantal | Tanya dulu lewat WA |
-| Pakaian pesta atau berpayet (bahan apa pun) | Tanya dulu lewat WA |
-| Katun, batik, jeans dengan kondisi lain | Setrika kiloan, disertai tips sesuai bahan dan kondisi |
+| Sutra, brokat, atau kain tipis | Tanyakan dulu lewat WA |
+| Sprei atau sarung bantal | Tanyakan dulu lewat WA |
+| Pakaian pesta atau berpayet | Tanyakan dulu lewat WA |
+| Katun, batik, jeans dengan kondisi lain | Setrika kiloan dan tips sesuai jawaban |
 
-## Menjalankan
-1. Buat proyek Supabase. Di SQL Editor jalankan berurutan `0001_init.sql`, `0002_wiru_rules.sql`, lalu `seed.prod.sql` (proyek dev: `seed.dev.sql`, angkanya fiktif).
-2. Salin `.env.example` menjadi `.env.local` dan isi keempatnya. `RATE_LIMIT_SALT` berupa teks acak panjang. Tanpa `SUPABASE_SECRET_KEY` dan salt, booking dan pelacakan nonaktif.
-3. `npm install` lalu `npm run dev`.
+Saran umum ini tidak menggantikan label perawatan pakaian atau konfirmasi penyedia jasa.
 
-### Akun staf
-Matikan pendaftaran mandiri (Authentication > Sign In / Providers), buat user di Authentication > Users, lalu:
+## Menjalankan lokal
+
+1. Jalankan SQL berurutan: `supabase/migrations/0001_init.sql`, `0002_wiru_rules.sql`, lalu `supabase/seed.prod.sql`. Seed dev hanya untuk data contoh.
+2. Salin `.env.example` menjadi `.env.local`, lalu isi key yang dibutuhkan secara lokal. Jangan pernah commit `.env.local`; `.gitignore` mengecualikan `.env*` dan mengizinkan `.env.example`.
+3. Jalankan `npm install`, lalu `npm run dev`.
+
+Variabel publik yang diperlukan: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Server memerlukan `SUPABASE_SECRET_KEY` dan `RATE_LIMIT_SALT` (acak dan rahasia). Tanpa konfigurasi lengkap, booking/pelacakan dinonaktifkan dan health check gagal secara generik. Jangan taruh secret dalam kode, screenshot, issue, atau materi lomba.
+
+### Membuat akun staf
+
+Matikan pendaftaran mandiri. Buat akun melalui Supabase Auth Dashboard, lalu beri role dari SQL Editor:
+
 ```sql
-update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"staff"}'
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"staff"}'::jsonb
 where email = 'EMAIL_STAF';
 ```
 
-### Hapus data lama (wajib sebelum situs dipakai)
-Form booking menjanjikan data dihapus 30 hari setelah selesai atau batal. Janji itu baru jalan setelah jadwal ini dibuat (aktifkan ekstensi `pg_cron` dulu):
+`app_metadata` hanya dapat diubah admin. Akun tanpa role staf ditolak dan sesi lokalnya ditutup.
+
+### Retensi dan `pg_cron`
+
+Form menjelaskan retensi booking selesai/dibatalkan selama 30 hari. Agar pembersihan berjalan, aktifkan extension `pg_cron` dari dashboard Supabase dan jadwalkan kedua fungsi berikut. Jalankan sekali; periksa `cron.job` sebelum menjadwalkan ulang agar tidak membuat duplikat.
+
 ```sql
 select cron.schedule('hapus-booking-lama', '0 2 * * *', 'select public.purge_old_bookings()');
-```
-
-### Ongkir
-`seed.prod.sql` mengisi Rp1.000 per km di atas 10 km (`delivery_rate_per_kg = false`). Angka ini belum dikonfirmasi pemilik. Teks FAQ soal ongkir ada di `outlet_settings.faqs`, ubah juga bila tarifnya berubah.
-
-Jadwal pembersihan rate limit boleh ditambahkan:
-```sql
 select cron.schedule('hapus-rate-limit', '0 * * * *', 'select public.prune_rate_limits()');
 ```
 
-Publishable dan secret key dikirim di header `apikey`, sesuai [dokumen Supabase](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys).
+Pastikan timezone jadwal sesuai kebutuhan proyek dan pantau riwayat `cron.job_run_details`.
 
-Di Vercel, isi env **sebelum** deploy. Paket Vercel Hobby khusus non-komersial.
+## Implementasi VibeCoding
 
-Cek: `npm run lint && npx tsc --noEmit && npm test && npm run build`
+Riwayat baseline yang terlihat berisi **15 commit terakhir** bertanggal sampai 27 Desember; metadata commit mencatat author `Claude`. Riwayat itu tidak membuktikan pembagian kerja Rahmad dan Raffa secara personal. Pada audit 28 Desember, validasi input booking/tracking diperketat, request non-staf diarahkan ke Route Handler yang dapat menghapus cookie, health check memeriksa konfigurasi dan kedua jalur koneksi, serta metadata, CSP, ikon, dan alat verifikasi produksi ditambahkan. Rincian serta status pengujiannya ada di [`docs/vibe-coding/prompt-log.md`](docs/vibe-coding/prompt-log.md) dan [`docs/vibe-coding/iterasi-dan-bugfix.md`](docs/vibe-coding/iterasi-dan-bugfix.md).
 
-## Status uji (27 Des)
-Lint, tipe, unit test, dan build dijalankan. Alur booking, pelacakan, dan `/mitra` diuji di PostgreSQL 16 lokal dengan server tiruan untuk REST dan Auth Supabase. **Belum** diuji di Supabase asli, Vercel, atau HP asli.
+## Cara juri mencoba fitur dalam 90 detik
 
-| Ukuran | Target | Hasil |
-|---|---|---|
-| Lighthouse mobile, Performance | 85 | belum diukur |
-| Lighthouse mobile, Accessibility | 95 | belum diukur |
-| Booking oleh 3 orang baru | 60 detik | belum diuji |
-| Baris `bookings` terbaca publishable key di Supabase asli | 0 | belum diuji |
-
-## Data
-Semua data usaha ada di tabel `outlet_settings` dan `services`. Selama `verification_status = 'pending'`, situs menampilkan label "Data belum divalidasi pemilik". Setelah dicek pemilik:
-`update outlet_settings set verification_status = 'verified';`
-
-## Penggunaan AI
-Dibangun dengan bantuan Claude (commit tercatat atas nama Claude). Aset dan lisensi ada di `public/ATTRIBUTION.md`. Catatan proses ada di `docs/vibe-coding/`.
+1. **0–20 detik:** buka beranda, ubah jumlah kilo, lihat tarif, durasi, dan ringkasan nota sebelum antar.
+2. **20–40 detik:** gunakan booking demo hanya pada deployment yang sudah siap; buka link `/tracking#KODE` dan pastikan hasilnya tidak memuat nama, WA, alamat, atau catatan.
+3. **40–55 detik:** buka `/smart-care`, pilih bahan dan kondisi, lihat saran berbasis aturan.
+4. **55–75 detik:** buka `/mitra` untuk melihat gerbang staf. Jangan menaruh kredensial di repo, README, video, atau QR. Jika panitia perlu mencoba panel, tim harus menyiapkan akun demo terpisah dan membagikannya melalui kanal privat yang disetujui panitia; bila belum ada, gunakan rekaman demo yang sudah disensor.
+5. **75–90 detik:** tunjukkan bukti uji lokal dan diagram RLS. Sebutkan terus terang bahwa produksi belum diuji sampai deployment dan tes nyata selesai.
 
 ## Tim
-[Nama tim, anggota, dan kontribusi]
+
+| Nama | Sekolah | Kontribusi individu |
+|---|---|---|
+| Rahmad Tegar Yurianto | SMK Negeri 2 Klaten | **BELUM DIKONFIRMASI pembagian tugas final** |
+| Raffa Agung Nugroho | SMK Negeri 2 Klaten | **BELUM DIKONFIRMASI pembagian tugas final** |
+
+Pastikan daftar ini cocok dengan formulir pendaftaran. Jumlah anggota final juga **BELUM DIKONFIRMASI dari formulir**.
+
+## Verifikasi dan batas yang diketahui
+
+Verifikasi lokal terakhir pada 28 Desember 2026: `npm run lint` lulus, `npm run typecheck` lulus, `npm test` lulus (25 tes di 5 file), dan `npm run build` lulus. Hasil ini hanya untuk lingkungan lokal; bukan bukti produksi.
+
+- Supabase asli, deployment Vercel, login staf produksi, ponsel asli: **BELUM DIUJI PRODUKSI**.
+- Lighthouse mobile dan tes kegunaan dengan peserta baru: **BELUM DIUKUR / BELUM DIUJI**.
+- Validasi aturan bisnis, nomor WhatsApp, relasi pemilik dengan tim, dan data outlet: **BELUM DIKONFIRMASI pemilik**.
+- Poster PDF, video, surat pernyataan, serta pengiriman Google Form: **BELUM SELESAI**.
+
+Skrip cek setelah deploy: `./scripts/verify-prod.ps1 -SiteUrl 'https://URL-PRODUKSI' -SupabaseUrl 'https://PROJECT.supabase.co' -PublishableKey $env:NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Jangan simpan key di riwayat perintah yang dibagikan.
+
+## Atribusi dan lisensi
+
+Font Bricolage Grotesque dan Plus Jakarta Sans menggunakan SIL OFL 1.1; ikon dari Lucide menggunakan ISC. Ikon situs adalah SVG orisinal proyek. Daftar aset ada di [`public/ATTRIBUTION.md`](public/ATTRIBUTION.md).

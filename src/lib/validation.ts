@@ -14,11 +14,11 @@ export const bookingSchema = z.object({
   distanceKm: z.number().nullable(),
   address: z.string().trim().max(200),
   pickupAt: z.iso.datetime({ offset: true }).nullable(),
-  items: z.array(z.object({ serviceId: z.uuid(), qty: z.number() })).min(1).max(20),
+  items: z.array(z.object({ serviceId: z.uuid(), qty: z.number() }).strict()).min(1).max(20),
   notes: z.string().trim().max(300),
   consent: z.literal(true, "Persetujuan wajib dicentang"),
   website: z.string().max(200),
-}).superRefine((v, ctx) => {
+}).strict().superRefine((v, ctx) => {
   // antar sendiri: jarak diabaikan, buildBooking menyimpannya sebagai null
   if (v.method !== "antar_jemput") return;
   if (v.distanceKm !== null && (v.distanceKm < 0 || v.distanceKm > MAX_KM)) ctx.addIssue({ code: "custom", path: ["distanceKm"], message: `Jarak diisi 0 sampai ${MAX_KM} km` });
@@ -29,3 +29,12 @@ export const bookingSchema = z.object({
 export type BookingInput = z.infer<typeof bookingSchema>;
 
 export const fieldErrors = (e: z.ZodError) => Object.fromEntries(e.issues.map((i) => [String(i.path[0]), i.message]));
+
+/** Pelacakan publik hanya menerima satu kode pendek; respons invalid tidak membedakan kode yang ada/tidak. */
+export const trackSchema = z.object({ code: z.string().trim().max(16) }).strict();
+export function parseTrackCode(input: unknown): string | null {
+  const parsed = trackSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const code = parsed.data.code.toUpperCase().replace(/[\s-]/g, "");
+  return /^[A-HJKMNP-Z2-9]{8}$/.test(code) ? code : null;
+}

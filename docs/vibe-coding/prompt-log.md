@@ -40,3 +40,16 @@ Hash commit Tahap 2: `c0fc9a5`, `913b2f3`, `a5a67df`, `181f3c3`, `dbf6a88`, `e12
 - **Keputusan:** `status_note` tidak diaktifkan. Header `apikey` saja dipertahankan sesuai dokumen Supabase, tanpa perubahan kode.
 - **Verifikasi:** lint, tsc, 22 tes, build. Alur diulang di browser 360 px dengan server tiruan di atas PostgreSQL 16: ongkir 12 km Rp2.000, error jadwal di field jadwal, salin link, "Siap diantar", non-staf tanpa sisa sesi, filter bertahan, tanpa error konsol. **Belum:** layanan asli dan HP asli.
 - **Commit:** `f613e7d`, `93f939c`, `2484995`, `3d8ef0b`.
+
+## 2026-12-28: Audit dan kesiapan verifikasi
+- **Brief:** audit keamanan, aksesibilitas, dokumentasi proses VibeCoding, dan persiapan cek produksi. Aturan utama: jangan membuka secret, jangan mengklaim tes produksi, dan jangan mengarang wawancara atau kontribusi personal.
+- **Temuan dari inspeksi kode:** body tracking dikonversi dengan `String(...)` dan menerima properti tambahan; input booking juga belum menolak properti ekstra. Pemeriksaan role staf terjadi saat login, tetapi guard halaman hanya mengarahkan user non-staf. Health check mengecek tabel publik tetapi tidak memastikan seluruh env booking tersedia. Umpan balik salin kode/link tidak memiliki live region. README dan daftar tim memiliki placeholder.
+- **Perubahan sesi ini:** skema Zod ketat untuk booking/tracking, sesi lokal ditutup juga pada guard staf, health check memeriksa konfigurasi tanpa menampilkan env, CSP dan header lain, ikon SVG orisinal, metadata Twitter/OG, robots/sitemap berbasis URL deployment, skrip verifikasi produksi, serta dokumentasi kompetisi.
+- **Verifikasi aktual sesi audit pertama:** `npm run lint` lulus; `npm run typecheck` lulus; `npm test` lulus, 23 tes pada 5 file; `npm run build` lulus. Parser PowerShell 5.1 menerima `scripts/verify-prod.ps1`. Pemeriksaan ini lokal. Supabase asli, Vercel, browser/ponsel asli, Lighthouse, konfirmasi pemilik, dan pengumpulan lomba tetap **BELUM DIUJI / BELUM DIKONFIRMASI**.
+- **Review manusia:** belum dilakukan. Perubahan sesi ini belum di-commit; tidak mengatribusikan pekerjaan kepada anggota tim.
+
+## 2026-12-28: Audit penutup lanjutan
+- **Temuan:** logout non-staf pada `requireStaff()` terjadi dari Server Component, tempat penulisan cookie dapat gagal. Payload UI perlu diuji pada bentuk `antar_sendiri` maupun `antar_jemput`; URL env yang malformed berpotensi membuat build gagal.
+- **Perbaikan:** guard sekarang mengarahkan user non-staf ke Route Handler `/mitra/keluar` untuk `signOut({ scope: "local" })`; login tetap langsung menutup sesi non-staf. Helper URL memvalidasi HTTP(S), CSP hanya menambahkan origin Supabase valid, dan URL Supabase dinormalisasi tanpa slash akhir.
+- **Kontrak dan aksesibilitas:** tambah contract test booking kedua metode dan tracking berkode spasi/strip; status pencarian dan hasil Smart Care diumumkan live region. Tambah OG image 1200×630 dengan bentuk/CSS lokal tanpa mengambil font eksternal.
+- **Verifikasi aktual audit lanjutan:** `npm run lint`, `npm run typecheck`, `npm test` (25 tes, 5 file), dan `npm run build` lulus; parser PowerShell lulus. Next.js memberi peringatan lokal metadataBase tidak tersedia dan memakai localhost untuk resolusi URL social image; deployment perlu `NEXT_PUBLIC_SITE_URL` atau `VERCEL_PROJECT_PRODUCTION_URL`. Tes produksi tetap **BELUM DIUJI PRODUKSI**.

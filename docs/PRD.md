@@ -8,9 +8,9 @@
 | Tanggal inisiasi | Sabtu, 26 Desember 2026 |
 | Versi | 0.3 |
 | Owner / Lead | Rahmad Tegar Yurianto, XII PPLG B, SMKN 2 Klaten |
-| Anggota | [isi sesuai formulir pendaftaran] |
+| Anggota yang disebut tim | Rahmad Tegar Yurianto dan Raffa Agung Nugroho; kecocokan dan jumlah akhir **BELUM DIKONFIRMASI dari formulir** |
 | Nama usaha | Wiru Setrika (nama baru, diambil dari wiru: lipatan rapi pada kain jarik) |
-| Mitra | Usaha rumahan di Kecamatan Ngawen, Klaten. Pemilik dan hubungannya dengan tim: [isi apa adanya] |
+| Mitra | Usaha rumahan di Kecamatan Ngawen, Klaten. Identitas pemilik dan hubungannya dengan tim: **BELUM DIKONFIRMASI langsung** |
 | Data dari pemilik (26 Des) | Setrika saja Rp4.000/kg, antar-jemput seluruh Klaten, WA +62 815-5369-0671 |
 | Menunggu konfirmasi pemilik | Minimal 3 kg, ± 3 jam/kg, radius 10 km, ongkir Rp1.000 per km lebih |
 | Tujuan 1 | Menang VibeIT 2026: Vibe Coding Landing Page UMKM (Informatika UII) |
@@ -261,7 +261,7 @@ where email = 'EMAIL_STAF';
 
 ### 7.4 Checklist keamanan, privasi, lisensi
 - [ ] `.env*` di `.gitignore` (kecuali `.env.example`), GitHub secret scanning aktif
-- [ ] `git log -p | grep -E "sb_secret_|service_role"` tidak menemukan nilai key
+- [ ] Riwayat git tidak memuat pola key service role atau nilai rahasia
 - [ ] Bila key pernah ter-commit: **rotate dulu**, baru bersihkan riwayat
 - [ ] Data uji, screenshot, dan video hanya memakai nama dan nomor fiktif
 - [ ] Teks persetujuan di form menjelaskan data dipakai untuk apa dan kapan dihapus (30 hari setelah selesai atau batal, admin menjalankan `select purge_old_bookings();` di SQL Editor)
@@ -331,7 +331,7 @@ Format `prompt-log.md`, ditulis saat kejadian, bukan dikarang di akhir:
 
 ```
 ### #007 | 28 Des 14.10 | Nama | booking
-Alat: [nama dan versi AI]
+Alat: AI coding assistant (riwayat commit baseline menampilkan Claude; model/versi tidak tercatat). Perubahan sesi 28 Desember perlu ditinjau manusia dan belum memiliki commit.
 Tujuan:
 Prompt inti:
 Hasil AI:

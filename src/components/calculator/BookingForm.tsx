@@ -71,6 +71,7 @@ export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsap
           {whatsapp && <a href={waLink(whatsapp, message)} target="_blank" rel="noopener noreferrer" className={primary}>Kirim ke WhatsApp</a>}
           <button type="button" className={secondary} onClick={() => copy("kode", done.bookingCode)}>{copied === "kode" ? "Kode tersalin" : "Salin kode"}</button>
           <button type="button" className={secondary} onClick={() => copy("link", `${window.location.origin}/tracking#${done.bookingCode}`)}>{copied === "link" ? "Link tersalin" : "Salin link lacak"}</button>
+          <p className="sr-only" aria-live="polite">{copied === "kode" ? "Kode booking tersalin." : copied === "link" ? "Link pelacakan tersalin." : ""}</p>
           <Link href={`/tracking#${done.bookingCode}`} className={secondary}>Lacak pakaian</Link>
         </div>
       </div>

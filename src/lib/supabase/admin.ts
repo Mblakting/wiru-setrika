@@ -7,4 +7,4 @@ export const bookingEnabled = () =>
 
 /** Memakai secret key: melewati RLS. Hanya untuk route server. */
 export const adminClient = () =>
-  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/+$/, ""), process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });

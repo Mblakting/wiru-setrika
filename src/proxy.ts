@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, ""), key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const isLogin = request.nextUrl.pathname === "/mitra/login";
   if (!url || !key) return isLogin ? response : NextResponse.redirect(new URL("/mitra/login", request.url));
 

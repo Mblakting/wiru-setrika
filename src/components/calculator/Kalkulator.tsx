@@ -85,6 +85,11 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
         <div className="flex flex-col">
           <h1 className="max-w-[14ch] font-display text-[clamp(2rem,1.41rem+2.6vw,3.5rem)] leading-[1.1] font-semibold text-balance">{outlet.tagline ?? "Tahu biaya sebelum antar"}</h1>
           <p className="mt-4 max-w-[48ch] text-ink-2">Isi perkiraan berat di nota, lalu booking atau kirim lewat WA.</p>
+          <ul className="mt-3 grid gap-1 text-[.875rem] text-ink-2">
+            <li>Min. 3 kg · sekitar 3 jam/kg · gratis sampai {outlet.free_radius_km} km, lalu {farRateText(outlet)}.</li>
+            <li><Link href="/smart-care" className="text-nila underline underline-offset-2">Cek bahan</Link> · <Link href="/tracking" className="text-nila underline underline-offset-2">Lacak dengan kode, tanpa data pribadi</Link>.</li>
+            <li>Panel pesanan khusus staf dengan pembatasan akses RLS.</li>
+          </ul>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             <button type="button" onClick={focusNota} className={`inline-flex min-h-11 items-center rounded-control border border-nila px-5 text-nila hover:bg-nila-soft ${press}`}>Isi nota</button>
             <Link href="/tracking" className="inline-flex min-h-11 items-center text-nila underline underline-offset-4 hover:text-nila-hover">Lacak pakaian</Link>

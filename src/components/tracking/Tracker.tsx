@@ -51,13 +51,13 @@ export function Tracker({ whatsapp, brand }: { whatsapp: string | null; brand: s
 
   return (
     <>
+      <p role="status" aria-live="polite" className={error ? "mt-3 text-danger" : "sr-only"}>{error || (busy ? "Sedang mencari status pesanan." : "")}</p>
       <form onSubmit={(e) => { e.preventDefault(); look(code); }} className="mt-6 flex max-w-md flex-wrap gap-2">
         <label htmlFor="kode" className="w-full font-medium">Kode booking</label>
         <input id="kode" value={code} onChange={(e) => setCode(e.target.value)} maxLength={11} autoCapitalize="characters" autoComplete="off" spellCheck={false}
           className="tabular h-11 min-w-0 flex-1 rounded-control border border-line-strong bg-surface px-3 text-base uppercase tracking-[.08em]" />
         <button type="submit" disabled={busy} className="min-h-11 rounded-control bg-nila px-5 font-medium text-surface hover:bg-nila-hover disabled:opacity-60">{busy ? "Mencari" : "Lacak"}</button>
       </form>
-      {error && <p role="alert" className="mt-3 text-danger">{error}</p>}
       <div className="mt-12" aria-live="polite">
         {!result && <Jemuran />}
         {result?.status === "dibatalkan" && <p className="rounded-control bg-danger-soft p-4 text-danger">Pesanan ini dibatalkan. Hubungi kami bila ini keliru.</p>}

@@ -37,10 +37,12 @@ export function Wizard({ service, work, whatsapp, brand }: { service: Service | 
   const advice = fabric && condition ? careAdvice(fabric, condition) : null;
   const label = (list: readonly (readonly [string, string])[], id: string) => list.find((x) => x[0] === id)?.[1].toLowerCase();
 
+  const announcement = step === 4 && advice ? (advice.confirm ? "Saran: tanyakan dulu sebelum antar." : "Saran: bisa setrika kiloan.") : "";
   if (step === 4 && advice) {
     const ask = `Halo ${brand}, saya mau tanya: ${label(fabrics, fabric)}, kondisi ${label(conditions, condition)}, sekitar ${qtyLabel(qty, "kg")}. Bisa disetrika?`;
     return (
       <div className="lurik-top mt-8 rounded-b-card bg-surface p-4 shadow-nota md:p-6">
+        <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
         <h2 className="font-display text-xl font-semibold">{advice.confirm ? "Tanyakan dulu sebelum antar" : "Bisa setrika kiloan"}</h2>
         <p className="mt-1 text-ink-2">{advice.reason}</p>
         <ul className="mt-4 list-disc pl-5">{advice.tips.map((t) => <li key={t}>{t}</li>)}</ul>

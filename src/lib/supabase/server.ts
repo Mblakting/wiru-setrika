@@ -22,6 +22,6 @@ export async function requireStaff() {
   const db = await sessionClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/mitra/login");
-  if (user.app_metadata?.role !== "staff") redirect("/mitra/login?error=bukan-staf");
+  if (user.app_metadata?.role !== "staff") redirect("/mitra/keluar");
   return db;
 }

@@ -6,7 +6,8 @@ export type Outlet = { brand_name: string; tagline: string | null; address: stri
 
 async function read<T>(path: string): Promise<{ data: T; at: string | null }> {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: key ?? "" }, next: { revalidate: 60 } });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
+  const res = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key ?? "" }, next: { revalidate: 60 } });
   if (!res.ok) throw new Error(`Supabase ${res.status}`);
   // header date ikut tersimpan di cache, jadi menunjukkan kapan data benar-benar diambil
   return { data: await res.json(), at: res.headers.get("date") };

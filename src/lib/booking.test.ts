@@ -3,7 +3,8 @@ import { buildBooking } from "./booking";
 import { careAdvice, conditions, fabrics } from "./care-rules";
 import type { Service } from "./pricing";
 import { timeline } from "./timeline";
-import { bookingSchema, normalizeWa } from "./validation";
+import { bookingSchema, normalizeWa, parseTrackCode, trackSchema } from "./validation";
+import { safeSiteUrl } from "./site-url";
 
 const id = "9b2f7c1e-3a4d-4e2a-9d6c-1f2a3b4c5d6e";
 const service: Service = { id, slug: "setrika-kiloan", name: "Setrika Kiloan", category: "kiloan", unit: "kg", price: 4000, min_qty: 3, duration_mode: "per_kg", duration_hours: null, duration_hours_per_kg: 3, verification_status: "pending" };
@@ -57,4 +58,34 @@ test("error jadwal menunjuk field pickupAt; jarak diabaikan saat antar sendiri",
   expect(bookingSchema.safeParse({ ...input, distanceKm: 999 }).success).toBe(true);
   expect(buildBooking({ ...input, distanceKm: 999 }, outlet, [service], now).row).toMatchObject({ estimated_distance_km: null, delivery_fee: 0 });
   expect(bookingSchema.safeParse({ ...late, distanceKm: 999 }).success).toBe(false);
+});
+
+test("booking dan tracking menolak properti asing atau bentuk body yang salah", () => {
+  expect(bookingSchema.safeParse({ ...input, extra: "unexpected" }).success).toBe(false);
+  expect(bookingSchema.safeParse({ ...input, items: [{ ...input.items[0], price: 1 }] }).success).toBe(false);
+  expect(trackSchema.safeParse({ code: "ABCDEFGH" }).success).toBe(true);
+  expect(trackSchema.safeParse({ code: "ABCDEFGH", name: "Nama" }).success).toBe(false);
+  expect(trackSchema.safeParse({ code: ["ABCDEFGH"] }).success).toBe(false);
+});
+
+test("payload BookingForm dan Tracker sesuai kontrak API strict", () => {
+  const bookingPayload = {
+    name: input.name, whatsapp: input.whatsapp, method: input.method, distanceKm: input.distanceKm,
+    address: input.address, pickupAt: input.pickupAt, items: input.items, notes: input.notes,
+    consent: input.consent, website: input.website,
+  };
+  expect(bookingSchema.safeParse(bookingPayload).success).toBe(true);
+  expect(bookingSchema.safeParse({
+    ...bookingPayload, method: "antar_jemput", distanceKm: 12, address: "Alamat contoh",
+    pickupAt: "2026-12-28T10:00:00+07:00",
+  }).success).toBe(true);
+  expect(parseTrackCode({ code: "ABCD EFGH" })).toBe("ABCDEFGH");
+  expect(parseTrackCode({ code: "ABCD-EFGH" })).toBe("ABCDEFGH");
+  expect(parseTrackCode({ code: "ABCD-EFGH", extra: true })).toBeNull();
+});
+
+test("URL situs menerima HTTP(S) valid dan mengabaikan env malformed", () => {
+  expect(safeSiteUrl("https://wiru.example/path")?.origin).toBe("https://wiru.example");
+  expect(safeSiteUrl("wiru.example")).toBeUndefined();
+  expect(safeSiteUrl("javascript:alert(1)")).toBeUndefined();
 });
