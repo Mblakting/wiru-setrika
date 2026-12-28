@@ -4,7 +4,7 @@ Landing page dan alur booking untuk jasa setrika rumahan di Kecamatan Ngawen, Kl
 
 ## Demo dan status
 
-- Situs produksi: **BELUM DEPLOY / URL BELUM TERSEDIA**
+- Situs produksi: [https://wiru-setrika.vercel.app/](https://wiru-setrika.vercel.app/) (GET diperiksa 28 Desember 2026; perubahan repo setelah deployment belum tentu tampil di situs ini)
 - Video YouTube: **BELUM DIUNGGAH / URL BELUM TERSEDIA**
 - Repositori: [Mblakting/wiru-setrika](https://github.com/Mblakting/wiru-setrika)
 
@@ -106,7 +106,7 @@ Pastikan daftar ini cocok dengan formulir pendaftaran. Jumlah anggota final juga
 
 ## Verifikasi dan batas yang diketahui
 
-Verifikasi lokal terakhir pada 28 Desember 2026: `npm run lint` lulus, `npm run typecheck` lulus, `npm test` lulus (25 tes di 5 file), dan `npm run build` lulus. Hasil ini hanya untuk lingkungan lokal; bukan bukti produksi.
+Verifikasi lokal terakhir pada 28 Desember 2026: `npm run lint` lulus, `npm run typecheck` lulus, `npm test` lulus (25 tes di 5 file), dan `npm run build` lulus. GET read-only pada 28 Desember 2026 ke `/`, `/tracking`, `/smart-care`, `/mitra/login`, `/api/health`, `/icon.svg`, `/opengraph-image`, `/robots.txt`, dan `/sitemap.xml` semuanya mengembalikan HTTP 200; health mengembalikan `{"ok":true}`. Beranda live masih memakai Twitter card `summary`, dan HTML live masih menampilkan copy hero versi lama. Hasil GET tidak memvalidasi alur booking, login staf, perubahan status, atau konfigurasi database produksi.
 
 - Supabase asli, deployment Vercel, login staf produksi, ponsel asli: **BELUM DIUJI PRODUKSI**.
 - Lighthouse mobile dan tes kegunaan dengan peserta baru: **BELUM DIUKUR / BELUM DIUJI**.

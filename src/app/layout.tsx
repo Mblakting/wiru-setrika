@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { publicSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -14,8 +14,10 @@ export const metadata: Metadata = {
     locale: "id_ID",
     type: "website",
   },
-  twitter: { card: "summary", title: "Wiru Setrika", description: "Hitung perkiraan biaya setrika sebelum antar di Ngawen, Klaten." },
+  twitter: { card: "summary_large_image", title: "Wiru Setrika", description: "Hitung perkiraan biaya setrika sebelum antar di Ngawen, Klaten." },
 };
+
+export const viewport: Viewport = { themeColor: "#342b55" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

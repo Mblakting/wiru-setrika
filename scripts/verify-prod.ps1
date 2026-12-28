@@ -46,15 +46,15 @@ foreach ($path in @('/', '/tracking', '/smart-care', '/mitra/login', '/api/healt
   Write-Check "HTTP $path" ($result.Status -eq 200) "status $($result.Status)"
 }
 
-$home = $pageResults['/']
+$homeRes = $pageResults['/']
 foreach ($headerName in @('Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options')) {
   $present = $false
-  if ($null -ne $home.Headers) { $present = $null -ne $home.Headers[$headerName] }
+  if ($null -ne $homeRes.Headers) { $present = $null -ne $homeRes.Headers[$headerName] }
   Write-Check "Header $headerName" $present $(if ($present) { 'terpasang' } else { 'tidak ditemukan' })
 }
 foreach ($meta in @('og:title', 'og:description')) {
   $escaped = [regex]::Escape($meta)
-  $present = $home.Content -match "<meta[^>]+property=[`"']$escaped[`"'][^>]+content=[`"'][^`"']+[`"']|<meta[^>]+content=[`"'][^`"']+[`"'][^>]+property=[`"']$escaped[`"']"
+  $present = $homeRes.Content -match "<meta[^>]+property=[`"']$escaped[`"'][^>]+content=[`"'][^`"']+[`"']|<meta[^>]+content=[`"'][^`"']+[`"'][^>]+property=[`"']$escaped[`"']"
   Write-Check "Meta $meta" $present $(if ($present) { 'tersedia' } else { 'tidak ditemukan' })
 }
 $sitemapHasLocalhost = $pageResults['/sitemap.xml'].Content -match 'localhost'
@@ -94,3 +94,4 @@ if ($script:Failures -gt 0) {
   exit 1
 }
 Write-Host "`nSemua pemeriksaan otomatis lulus." -ForegroundColor Green
+

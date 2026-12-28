@@ -14,5 +14,10 @@ export function publicSiteUrl(): URL | undefined {
   const configured = safeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   if (configured) return configured;
   const deployment = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
-  return deployment ? safeSiteUrl(`https://${deployment}`) : undefined;
+  if (deployment) {
+    const deployed = safeSiteUrl(`https://${deployment}`);
+    if (deployed) return deployed;
+  }
+  // Confirmed production URL; keeps social metadata and sitemap out of localhost builds.
+  return new URL("https://wiru-setrika.vercel.app");
 }

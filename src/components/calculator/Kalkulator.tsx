@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Minus, Plus, X } from "lucide-react";
+import { Minus, Plus, X, ArrowDownToLine, ScanSearch, ShieldCheck } from "lucide-react";
 import { MAX_KM, estimate, farRateText, type Method, type Service } from "@/lib/pricing";
 import Link from "next/link";
 import { doneAt, hoursPerDay, workWeek } from "@/lib/schedule";
@@ -85,17 +85,17 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
         <div className="flex flex-col">
           <h1 className="max-w-[14ch] font-display text-[clamp(2rem,1.41rem+2.6vw,3.5rem)] leading-[1.1] font-semibold text-balance">{outlet.tagline ?? "Tahu biaya sebelum antar"}</h1>
           <p className="mt-4 max-w-[48ch] text-ink-2">Isi perkiraan berat di nota, lalu booking atau kirim lewat WA.</p>
-          <ul className="mt-3 grid gap-1 text-[.875rem] text-ink-2">
-            <li>Min. 3 kg · sekitar 3 jam/kg · gratis sampai {outlet.free_radius_km} km, lalu {farRateText(outlet)}.</li>
-            <li><Link href="/smart-care" className="text-nila underline underline-offset-2">Cek bahan</Link> · <Link href="/tracking" className="text-nila underline underline-offset-2">Lacak dengan kode, tanpa data pribadi</Link>.</li>
-            <li>Panel pesanan khusus staf dengan pembatasan akses RLS.</li>
+          <ul className="mt-4 grid gap-2 text-[.875rem] text-ink-2">
+            <li className="flex items-start gap-2"><ArrowDownToLine {...icon} className="mt-0.5 shrink-0 text-nila" /> <span>Min. 3 kg · sekitar 3 jam/kg · gratis sampai {outlet.free_radius_km} km, lalu {farRateText(outlet)}.</span></li>
+            <li className="flex items-start gap-2"><ShieldCheck {...icon} className="mt-0.5 shrink-0 text-nila" /> <span>Pesanan tetap privat; pelacakan tidak menampilkan data pribadi.</span></li>
           </ul>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <button type="button" onClick={focusNota} className={`inline-flex min-h-11 items-center rounded-control border border-nila px-5 text-nila hover:bg-nila-soft ${press}`}>Isi nota</button>
-            <Link href="/tracking" className="inline-flex min-h-11 items-center text-nila underline underline-offset-4 hover:text-nila-hover">Lacak pakaian</Link>
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={focusNota} className={`inline-flex min-h-11 items-center justify-center rounded-control bg-nila px-5 text-surface hover:bg-nila-hover ${press}`}>Isi nota</button>
+            <Link href="/tracking" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line-strong px-4 hover:bg-sunken ${press}`}><ScanSearch {...icon} />Lacak pakaian</Link>
+            <Link href="/smart-care" className="inline-flex min-h-11 items-center px-2 text-nila underline underline-offset-4 hover:text-nila-hover">Cek bahan</Link>
           </div>
           {facts.length > 0 && (
-            <dl className="mt-auto hidden border-t border-line lg:block">
+            <dl className="mt-8 hidden border-t border-line lg:block">
               {facts.map(([label, value]) => (
                 <div key={label} className="grid grid-cols-[7rem_1fr] gap-3 border-b border-line py-3"><dt className="text-muted">{label}</dt><dd className="tabular">{value}</dd></div>
               ))}
@@ -132,8 +132,9 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                     <button type="button" className={`${square} rounded-r-control`} aria-label={`Tambah ${s.name}`} onClick={() => step(s, 1)}><Plus {...icon} /></button>
                   </div>
                   <span className="text-muted">{s.unit}</span>
-                  <button type="button" aria-label={`Hapus ${s.name}`} className={`ml-auto grid size-11 place-items-center rounded-control text-muted hover:bg-sunken ${press}`}
+                  {Object.keys(qty).length > 1 && <button type="button" aria-label={`Hapus ${s.name}`} className={`ml-auto grid size-11 place-items-center rounded-control text-muted hover:bg-sunken ${press}`}
                     onClick={() => setQty((q) => Object.fromEntries(Object.entries(q).filter(([k]) => k !== s.slug)))}><X {...icon} /></button>
+                  }
                 </div>
                 {billed === null && <p id={`${s.slug}-error`} className="mt-1 text-[.8125rem] text-danger">{s.unit === "kg" ? "Berat diisi 0,5 sampai 50 kg" : "Jumlah diisi 1 sampai 50"}</p>}
                 {s.min_qty > 1 && <p className="mt-1 text-[.8125rem] text-muted">{billed !== null && parse(qty[s.slug]) < s.min_qty ? `Minimal ${qtyLabel(s.min_qty, s.unit)}, jadi dihitung ${qtyLabel(billed, s.unit)}` : `Minimal ${qtyLabel(s.min_qty, s.unit)}`}</p>}

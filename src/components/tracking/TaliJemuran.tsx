@@ -22,14 +22,14 @@ export function Jemuran({ status, times = {}, method }: { status?: TrackStatus; 
         const current = i === now, done = i < now;
         const tag = current ? `border-2 ${tone}` : done ? "border-ink-2 bg-sunken text-ink" : status ? "border-dashed border-line-strong bg-surface text-muted" : "border-line-strong bg-surface";
         return (
-          <li key={id} aria-current={current ? "step" : undefined} className="flex items-center py-2 md:flex-col md:px-3 md:py-0">
+          <li key={id} aria-current={current ? "step" : undefined} className="flex min-w-0 items-center py-2 md:flex-col md:px-3 md:py-0">
             {/* benang: panjang selang-seling agar tidak seragam */}
             <span aria-hidden className={`h-px w-5 shrink-0 bg-line-strong md:w-px ${i % 2 ? "md:h-10" : "md:h-5"}`} />
-            <div className={`flex min-h-14 flex-1 items-center gap-3 rounded-t-[4px] rounded-b-card border px-3 py-3 md:w-full md:max-w-44 md:flex-none md:flex-col md:pt-2 md:pb-4 md:text-center ${tag}`}>
+            <div className={`flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-t-[4px] rounded-b-card border px-2 py-3 sm:gap-3 sm:px-3 md:w-full md:max-w-44 md:flex-none md:flex-col md:pt-2 md:pb-4 md:text-center ${tag}`}>
               <span aria-hidden className="size-2.5 shrink-0 rounded-full border border-current bg-bg" />
               <Icon size={18} strokeWidth={1.5} aria-hidden className="shrink-0" />
-              <p className={current ? "font-semibold" : ""}>{id === "siap" && method ? lastLabel[method] : label}{status && <span className="sr-only">{done ? ", selesai" : current ? ", sedang berjalan" : ", belum"}</span>}</p>
-              {times[id] && <p className="tabular ml-auto text-right text-[.8125rem] md:ml-0 md:text-center">{waktu(new Date(times[id]))}</p>}
+              <p className={`min-w-0 break-words ${current ? "font-semibold" : ""}`}>{id === "siap" && method ? lastLabel[method] : label}{status && <span className="sr-only">{done ? ", selesai" : current ? ", sedang berjalan" : ", belum"}</span>}</p>
+              {times[id] && <p className="tabular ml-auto shrink-0 text-right text-[.75rem] md:ml-0 md:text-center">{waktu(new Date(times[id]))}</p>}
             </div>
           </li>
         );

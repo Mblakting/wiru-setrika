@@ -6,7 +6,7 @@
 - [ ] Logo UII dan logo SMK Negeri 2 Klaten berada di kiri atas; gunakan aset resmi dan ikuti ketentuan pemakaian.
 - [ ] Foto dan nama setiap anggota sesuai formulir pendaftaran serta memiliki izin publikasi.
 - [ ] Nama tim, sekolah, dan semua nama anggota berada di kiri bawah.
-- [ ] Dua QR code di kanan bawah: repo GitHub `https://github.com/Mblakting/wiru-setrika` dan URL YouTube final.
+- [ ] QR repo GitHub `https://github.com/Mblakting/wiru-setrika`, URL situs produksi `https://wiru-setrika.vercel.app/`, dan URL YouTube final (video masih belum diunggah).
 - [ ] Beri label QR, scan dari hasil cetak/preview, dan cek dalam mode incognito tanpa login.
 - [ ] Angka, fitur, URL demo, dan klaim usaha sama dengan README serta video. Tandai hal yang belum dikonfirmasi.
 
@@ -27,5 +27,7 @@
 - [ ] Simpan bukti submit dan salinan final berkas.
 
 ## Verifikasi tautan
+
+- GET read-only situs produksi pada 28 Desember 2026: `/`, `/tracking`, `/smart-care`, `/mitra/login`, `/api/health`, `/icon.svg`, `/opengraph-image`, `/robots.txt`, dan `/sitemap.xml` semuanya HTTP 200. Sitemap berisi URL produksi saja. Periksa lagi setelah perubahan dipublish.
 
 Tulisan `bit.ly` pada E-GuideBook dapat membingungkan huruf `I` besar dan `l` kecil atau spasi. Transkripsi OCR yang perlu diverifikasi langsung pada PDF/QR asli (bukan tautan yang sudah dipastikan) mencakup `bit.ly/LogoUII-VibelT`, `bit.ly/Template Pernyataan VibelT`, dan `bit.ly/PengumpulanKarya_VibelT`. Jangan menebak dari salinan teks; gunakan kanal panitia resmi bila sebuah shortlink tidak jelas.
