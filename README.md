@@ -1,18 +1,23 @@
 # Wiru Setrika
 
-Landing page dan alur booking untuk jasa setrika rumahan di Kecamatan Ngawen, Klaten. Proyek ini disiapkan untuk **VibeIT 2026 — Vibe Coding Landing Page UMKM, Informatics Expo UII**. “Wiru” berarti lipatan rapi pada kain jarik.
+Landing page dan alur booking untuk jasa setrika rumahan di Kecamatan Ngawen, Klaten. Proyek ini disiapkan untuk **VibeIT 2026 â€” Vibe Coding Landing Page UMKM, Informatics Expo UII**. â€œWiruâ€ berarti lipatan rapi pada kain jarik.
 
 ## Demo dan status
 
 - Situs produksi: [https://wiru-setrika.vercel.app/](https://wiru-setrika.vercel.app/) (GET diperiksa 28 Desember 2026; perubahan repo setelah deployment belum tentu tampil di situs ini)
 - Video YouTube: **BELUM DIUNGGAH / URL BELUM TERSEDIA**
 - Repositori: [Mblakting/wiru-setrika](https://github.com/Mblakting/wiru-setrika)
+### Status uji branch redesign
+
+- Sebelum integrasi, branch `main` tercatat memiliki 25 tes unit lulus pada pemeriksaan lokal 28 Desember 2026; GET produksi yang tercatat hanya memeriksa respons halaman dan endpoint, bukan alur booking atau login.
+- Branch `feat/merge-redesign` saat ini lulus lint, typecheck, 25 tes unit pada 5 file, dan build lokal. Browser lokal hanya dapat memeriksa halaman login tanpa konfigurasi data usaha; beranda, tracking, dan Smart Care menampilkan keadaan gagal memuat tarif karena layanan Supabase lokal tidak tersedia.
+- Perubahan branch ini belum masuk `main` dan belum dideploy. Setelah merge dan deploy, ulangi `verify-prod.ps1`, alur booking/nota WA, tracking di HP asli, login staf dan penolakan non-staf, pemeriksaan retensi `pg_cron`, serta Lighthouse Mobile. Jangan menyebut hasil tersebut lulus sebelum dijalankan.
 
 Catatan usaha di [`docs/riset/wawancara.md`](docs/riset/wawancara.md) menyebut jasa setrika saja dengan tarif Rp4.000/kg dan area seluruh Klaten. Hubungan narasumber dengan tim dan beberapa aturan operasional belum dikonfirmasi langsung oleh pemilik. Pertanyaan pelanggan yang sering muncul masih hipotesis.
 
 ## Fitur
 
-- Kalkulator nota sebelum antar: minimum 3 kg, perkiraan 3 jam/kg, proses pukul 07.00–19.00, order diterima kapan saja.
+- Kalkulator nota sebelum antar: minimum 3 kg, perkiraan 3 jam/kg, proses pukul 07.00â€“19.00, order diterima kapan saja.
 - Ongkir antar-jemput gratis sampai 10 km; selebihnya Rp1.000 per km lebih, dibulatkan ke atas. **Rumus ini keputusan tim dan BELUM DIKONFIRMASI pemilik.**
 - Booking dengan kode acak 8 karakter; harga, jadwal, dan ongkir dihitung ulang di server.
 - Pelacakan melalui `/tracking#KODE`. Kode berada di fragment URL sehingga tidak ikut dikirim saat halaman diminta; respons publik tidak berisi nama, WA, alamat, atau catatan pelanggan.
@@ -89,11 +94,11 @@ Riwayat baseline yang terlihat berisi **15 commit terakhir** bertanggal sampai 2
 
 ## Cara juri mencoba fitur dalam 90 detik
 
-1. **0–20 detik:** buka beranda, ubah jumlah kilo, lihat tarif, durasi, dan ringkasan nota sebelum antar.
-2. **20–40 detik:** gunakan booking demo hanya pada deployment yang sudah siap; buka link `/tracking#KODE` dan pastikan hasilnya tidak memuat nama, WA, alamat, atau catatan.
-3. **40–55 detik:** buka `/smart-care`, pilih bahan dan kondisi, lihat saran berbasis aturan.
-4. **55–75 detik:** buka `/mitra` untuk melihat gerbang staf. Jangan menaruh kredensial di repo, README, video, atau QR. Jika panitia perlu mencoba panel, tim harus menyiapkan akun demo terpisah dan membagikannya melalui kanal privat yang disetujui panitia; bila belum ada, gunakan rekaman demo yang sudah disensor.
-5. **75–90 detik:** tunjukkan bukti uji lokal dan diagram RLS. Sebutkan terus terang bahwa produksi belum diuji sampai deployment dan tes nyata selesai.
+1. **0â€“20 detik:** buka beranda, ubah jumlah kilo, lihat tarif, durasi, dan ringkasan nota sebelum antar.
+2. **20â€“40 detik:** gunakan booking demo hanya pada deployment yang sudah siap; buka link `/tracking#KODE` dan pastikan hasilnya tidak memuat nama, WA, alamat, atau catatan.
+3. **40â€“55 detik:** buka `/smart-care`, pilih bahan dan kondisi, lihat saran berbasis aturan.
+4. **55â€“75 detik:** buka `/mitra` untuk melihat gerbang staf. Jangan menaruh kredensial di repo, README, video, atau QR. Jika panitia perlu mencoba panel, tim harus menyiapkan akun demo terpisah dan membagikannya melalui kanal privat yang disetujui panitia; bila belum ada, gunakan rekaman demo yang sudah disensor.
+5. **75â€“90 detik:** tunjukkan bukti uji lokal dan diagram RLS. Sebutkan terus terang bahwa produksi belum diuji sampai deployment dan tes nyata selesai.
 
 ## Tim
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Sparkles } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/InfoSections";
 import { LoadError } from "@/components/site/LoadError";
@@ -14,10 +15,25 @@ export default async function SmartCare() {
   return (
     <>
       <Header outlet={outlet} />
-      <main className="mx-auto max-w-2xl px-4 py-8 md:py-16">
-        <h1 className="font-display text-[clamp(2rem,1.41rem+2.6vw,3.5rem)] leading-[1.1] font-semibold">Cek sebelum setrika</h1>
-        <p className="mt-4 text-ink-2">Aja nganti keliru: jawab tiga pertanyaan sebelum antar.</p>
-        <Wizard service={services.find((s) => s.slug === "setrika-kiloan" && s.price !== null) ?? null} work={{ work_start: outlet.work_start, work_end: outlet.work_end }} whatsapp={outlet.whatsapp_number} brand={outlet.brand_name} />
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-16">
+        <div className="mb-8 border-b border-line pb-8">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[12.5px] font-medium text-ink-2">
+            <Sparkles size={14} strokeWidth={1.75} aria-hidden className="text-nila" />
+            Panduan berbasis aturan
+          </span>
+          <h1 className="mt-3 font-display text-[clamp(2rem,1.35rem+2.8vw,3rem)] leading-[1.08] font-bold tracking-tight text-ink">
+            Cek sebelum setrika
+          </h1>
+          <p className="mt-2.5 max-w-[56ch] text-[15px] leading-relaxed text-ink-2">
+            Aja nganti keliru: jawab tiga pertanyaan singkat untuk tahu apakah pakaian bisa masuk setrika kiloan atau perlu konfirmasi dulu.
+          </p>
+        </div>
+        <Wizard
+          service={services.find((s) => s.slug === "setrika-kiloan" && s.price !== null) ?? null}
+          work={{ work_start: outlet.work_start, work_end: outlet.work_end }}
+          whatsapp={outlet.whatsapp_number}
+          brand={outlet.brand_name}
+        />
       </main>
       <Footer outlet={outlet} />
     </>

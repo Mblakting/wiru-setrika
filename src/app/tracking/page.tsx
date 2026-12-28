@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ShieldCheck } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/InfoSections";
 import { LoadError } from "@/components/site/LoadError";
@@ -14,9 +15,19 @@ export default async function Tracking() {
   return (
     <>
       <Header outlet={outlet} />
-      <main className="mx-auto max-w-[1152px] px-4 py-8 md:px-8 md:py-16 xl:px-0">
-        <h1 className="font-display text-[clamp(2rem,1.41rem+2.6vw,3.5rem)] leading-[1.1] font-semibold">Lacak pakaian</h1>
-        <p className="mt-4 max-w-[52ch] text-ink-2">Masukkan kode yang kamu dapat setelah booking.</p>
+      <main className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 md:py-16 lg:px-8">
+        <div className="mb-8 border-b border-line pb-8">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[12.5px] font-medium text-ink-2">
+            <ShieldCheck size={14} strokeWidth={1.75} aria-hidden className="text-nila" />
+            Tanpa data pribadi
+          </span>
+          <h1 className="mt-3 font-display text-[clamp(2rem,1.35rem+2.8vw,3rem)] leading-[1.08] font-bold tracking-tight text-ink">
+            Lacak pakaian
+          </h1>
+          <p className="mt-2.5 max-w-[56ch] text-[15px] leading-relaxed text-ink-2">
+            Masukkan kode booking 8 karakter untuk memantau tahap pengerjaan pakaianmu secara langsung.
+          </p>
+        </div>
         <Tracker whatsapp={outlet.whatsapp_number} brand={outlet.brand_name} />
       </main>
       <Footer outlet={outlet} />

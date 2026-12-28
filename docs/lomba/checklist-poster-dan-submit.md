@@ -6,7 +6,7 @@
 - [ ] Logo UII dan logo SMK Negeri 2 Klaten berada di kiri atas; gunakan aset resmi dan ikuti ketentuan pemakaian.
 - [ ] Foto dan nama setiap anggota sesuai formulir pendaftaran serta memiliki izin publikasi.
 - [ ] Nama tim, sekolah, dan semua nama anggota berada di kiri bawah.
-- [ ] QR repo GitHub `https://github.com/Mblakting/wiru-setrika`, URL situs produksi `https://wiru-setrika.vercel.app/`, dan URL YouTube final (video masih belum diunggah).
+- [ ] Dua QR di kanan bawah: repo GitHub `https://github.com/Mblakting/wiru-setrika` dan video YouTube final (video masih belum diunggah). Cantumkan URL situs produksi sebagai teks yang dapat dibaca.
 - [ ] Beri label QR, scan dari hasil cetak/preview, dan cek dalam mode incognito tanpa login.
 - [ ] Angka, fitur, URL demo, dan klaim usaha sama dengan README serta video. Tandai hal yang belum dikonfirmasi.
 
