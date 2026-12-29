@@ -1,74 +1,52 @@
-# Wiru Setrika
+# Tim Rafa Jaya — Wiru Setrika
 
-Wiru Setrika membantu warga Desa Senden, Kecamatan Ngawen, Klaten melihat perkiraan biaya jasa setrika saja—tanpa cuci—sebelum mengirim pesanan.
+**VibeIT 2026 · SMK Negeri 2 Klaten**
 
-## Demo dan repositori
+**Tahu biaya setrika sebelum antar.** Wiru Setrika membantu warga Desa Senden, Kecamatan Ngawen, Klaten memperkirakan biaya jasa setrika saja—tanpa cuci—sebelum mengirim pakaian.
 
-- Demo live: [wiru-setrika.vercel.app](https://wiru-setrika.vercel.app/)
+- Demo: [https://wiru-setrika.vercel.app/](https://wiru-setrika.vercel.app/)
 - Repositori: [Mblakting/wiru-setrika](https://github.com/Mblakting/wiru-setrika)
-- Video YouTube: **BELUM DIUNGGAH — akan dilengkapi sebelum submit**
+- Video YouTube: [Lengkapi oleh tim: URL YouTube final]
+- Screenshot: [Lengkapi oleh tim: 1 — Nota 1366px, antar-jemput 12 km, 3,3 kg]; [2 — Smart Care dan tracking]; [3 — Panel Mitra fixture, tanpa PII]. File PNG belum ada; jangan menautkan image sebelum ditambahkan.
 
-## Tampilan
+## Tiga hal yang membedakan
 
-Screenshot belum ditambahkan ke repositori. Isi dengan hasil tangkapan dari versi yang benar-benar diuji dan ditinjau tim.
+1. **Nota sebelum antar:** pelanggan melihat rincian dan estimasi; server menghitung ulang total booking.
+2. **Smart Care ke nota:** panduan berbasis aturan lokal, bukan model AI; bahan sensitif diarahkan bertanya ke pemilik.
+3. **Tracking `#KODE`:** status dapat dilihat tanpa nama, nomor WhatsApp, alamat, atau catatan pelanggan.
 
-| Tampilan | Status |
-|---|---|
-| Beranda dan nota estimasi | [Screenshot belum tersedia — lengkapi oleh tim setelah uji preview] |
-| Smart Care dan tracking | [Screenshot belum tersedia — lengkapi oleh tim setelah uji preview] |
-| Panel mitra | [Screenshot belum tersedia — lengkapi oleh tim setelah uji preview] |
+## Bukti produksi, keamanan, dan otomasi — 29 Desember 2026
 
-## Fitur utama
+Ringkasan berikut berasal dari pengecekan yang **dilaporkan tim**. Codex tidak mengulang request ke produksi dalam patch ini.
 
-- **Nota transparan:** menunjukkan layanan, jumlah, estimasi waktu, ongkir, dan total; server menghitung ulang nilai booking.
-- **Smart Care terhubung ke nota:** saran perawatan memakai aturan lokal, bukan model AI. Untuk saran yang aman, pilihan berat dan catatan baku dapat diteruskan ke nota melalui kode allowlist.
-- **Lacak dengan `#KODE`:** halaman publik menampilkan tahap dan ringkasan layanan tanpa nama, nomor WhatsApp, alamat, atau catatan pelanggan. Panel mitra memakai login staf dan RLS.
-- **Aturan usaha:** murni setrika, Rp4.000/kg, minimum 3 kg, pembulatan per 0,1 kg, perkiraan sekitar 3 jam/kg. Order diterima 24 jam dan proses setrika berlangsung 07.00–19.00 WIB.
-- **Antar-jemput:** gratis sampai 10 km dari Desa Senden; lebih dari 10 km ditambah Rp1.000 per km lebih dan tidak dikali berat.
-
-Aturan usaha di atas dicatat berdasarkan konfirmasi pemilik yang disampaikan tim pada 29 Desember 2026. Catatan dan bagian yang perlu dilengkapi manusia ada di [`docs/riset/wawancara.md`](docs/riset/wawancara.md).
+- 9/9 rute publik mengembalikan HTTP 200; `/api/health` memberi `{"ok":true}`: `/`, `/tracking`, `/smart-care`, `/mitra/login`, `/api/health`, `/icon.svg`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`.
+- Header yang dicek tim: CSP, Permissions-Policy, Referrer-Policy `same-origin`, Strict-Transport-Security, X-Content-Type-Options `nosniff`, dan X-Frame-Options `DENY`.
+- Tim menguji RLS dengan publishable key: `bookings`, `booking_status_logs`, `rate_limits` memberi 401; `outlet_settings` memberi 200.
+- Tim melaporkan job `hapus-booking-lama` (`0 2 * * *` UTC / 09.00 WIB) dan `hapus-rate-limit` (`0 * * * *`) active dan run `succeeded`. Detail command: [Lengkapi oleh tim: salin `cron.job.command` tanpa secret].
+- **Lighthouse Mobile produksi:** [Lengkapi oleh tim setelah diukur di Chrome Incognito]. Jangan memakai skor lokal sebagai skor produksi.
+- Uji lokal yang tercatat: lint, typecheck, build lulus; **33/33 tes Vitest pada 7 file** lulus. Tim melaporkan axe 0 pelanggaran pada 5 rute lokal dengan Supabase tiruan; audit axe belum diulang pada patch docs ini.
 
 ## Proses VibeCoding dan human review
 
-AI membantu implementasi dan audit teknis. Tim tetap meninjau diff, mengonfirmasi aturan usaha, memeriksa hasil, dan menentukan materi yang diserahkan. Beberapa contoh iterasi:
+Pada `main` `4433e30`, `git log --format="%an"` mencatat **Claude 15**, **Rahmad Tegar Yurianto 6**, dan **Raffa si Engineer 1**. Angka author tidak mengukur baris kode atau pembagian kerja. Tim menyampaikan Claude dan Codex membantu sebagian besar implementasi dan audit; anggota tim melakukan wawancara, riset sumber, review manusia, keputusan aturan, dan pengecekan produksi.
 
 | Gejala | Akar masalah | Perbaikan | Bukti |
 |---|---|---|---|
-| Tautan Keluar mitra dapat meminta GET yang memicu logout dan menampilkan `bukan-staf` untuk staf | Tombol memakai `Link` ke Route Handler guard | Tombol staf memakai Server Action `signOut`; Route Handler tersisa untuk sesi non-staf | Review manusia pre-merge, lint, typecheck, build lokal |
-| Ongkir perlu jelas di batas 10 km dan angka desimal | Jarak lebih dari radius harus dihitung per km lebih dan dibulatkan sesuai aturan pricing | Harga tetap dihitung server; angka jarak ditampilkan dengan format lokal Indonesia | Unit test batas 10 km, 10,1 km, dan jarak 12 km |
-| Paste `#KODE` atau URL lengkap gagal di pelacakan | Input lama hanya membersihkan spasi dan tanda hubung | Input dinormalisasi di browser lalu tetap divalidasi dengan schema tracking strict | Unit test fragment, URL penuh, format dengan spasi/tanda hubung, dan input salah |
-| Saran bahan tidak tersambung ke nota dan pilihan sensitif memberi aksi campur | Smart Care dan kalkulator sebelumnya hanya berbagi berat | Kode pilihan allowlist membawa berat dan catatan baku; saran sensitif hanya menawarkan tanya pemilik | Unit test mapper allowlist; uji browser penuh masih menunggu mock Supabase |
+| Staf dapat logout sendiri dan melihat `bukan-staf` | Tautan `<Link>` ke `/mitra/keluar` dapat ter-prefetch sebagai GET | Server Action `signOut` untuk staf; Route Handler hanya guard sesi non-staf | Temuan review manusia pre-merge |
+| Jarak tampil dengan titik dan ongkir perlu jelas di batas | Angka tidak diformat lokal | `id-ID`, gratis sampai 10 km lalu Rp1.000/km lebih | Tes 10 km, 10,1 km, dan 12 km |
+| Maps, tinggi nota, dan paste kode perlu perbaikan | Maps belum dirender, hero kurang rapat, prefiks kode tak dikenali | Validasi URL Maps, rapikan hero dan normalisasi `Kode booking:` | Commit `2685ad5` dan tes prefiks; bounding-box belum dicek di Preview |
+| Retensi perlu bukti konfigurasi | Janji 30 hari butuh job aktif, bukan hanya teks form | Tim mengecek `cron.job` dan run `succeeded`; command belum dimasukkan | Laporan tim 29 Desember, command tanpa secret masih perlu dilengkapi |
 
-## Kontribusi dan alat
+## Tim dan riset usaha
 
-Riwayat Git saat ini mencatat commit prototipe awal `2f0e616` atas nama “Raffa si Engineer”, commit integrasi/redesign `c536dd4` dan perubahan lain atas nama Rahmad Tegar Yurianto, serta sejumlah commit atas nama Claude. Metadata commit menunjukkan siapa yang tercatat sebagai author; metadata itu tidak membuktikan pembagian kerja non-Git atau kepemilikan setiap baris kode. Codex membantu audit dan perubahan pada branch ini; keputusan dan review akhir tetap milik tim. Pembagian kerja non-Git: [Lengkapi oleh tim berdasarkan peran yang benar-benar disepakati]. Rincian dan bukti commit ada di [`docs/vibe-coding/pembagian-tim.md`](docs/vibe-coding/pembagian-tim.md).
+Nama tim **Rafa Jaya**. Raffa Agung Nugroho mewawancarai pemilik pada 18 Desember 2026; Rahmad Tegar Yurianto mencari sumber dan riset kebutuhan. Commit prototipe `2f0e616` tercatat sebagai “Add files via upload” oleh Raffa si Engineer. Nama pemilik dan hubungan personal tidak dimuat di README publik sampai izin publikasi dikonfirmasi. Catatan usaha: [`docs/riset/wawancara.md`](docs/riset/wawancara.md); kontribusi: [`docs/vibe-coding/pembagian-tim.md`](docs/vibe-coding/pembagian-tim.md).
 
-## Arsitektur dan privasi
+Aturan layanan yang disampaikan tim sebagai hasil konfirmasi: setrika saja, Rp4.000/kg, minimum 3 kg, pembulatan 0,1 kg, sekitar 3 jam/kg, order diterima 24 jam, proses 07.00–19.00 WIB; gratis sampai 10 km dari Desa Senden, selanjutnya Rp1.000/km lebih tanpa dikali berat. Tim melaporkan data outlet dan layanan di Supabase produksi `verified` pada 29 Desember.
 
-```mermaid
-flowchart LR
-  C[Pelanggan] --> W[Next.js]
-  W -->|data layanan, publishable key| DB[(Supabase dengan RLS)]
-  W -->|booking dan pelacakan| DB
-  S[Staf] -->|login staf| W
-  W -->|sesi staf| DB
-  C -. nota yang dibagikan .-> WA[WhatsApp]
-```
+## Pekerjaan tim yang belum selesai
 
-API booking memvalidasi payload strict dan menghitung ulang total di server. Pelacakan publik hanya menerima kode booking; kode dari tautan dibaca setelah `#` di browser. Kunci rahasia Supabase hanya untuk server. Jangan memasukkan key, data pelanggan, atau kredensial demo ke repo, screenshot, video, atau QR.
-
-## Menjalankan lokal
-
-1. Jalankan migrasi `supabase/migrations/0001_init.sql` lalu `0002_wiru_rules.sql`.
-2. Siapkan variabel lokal mengikuti `.env.example` tanpa membagikan nilainya.
-3. Jalankan `npm install`, lalu `npm run dev`.
-
-`supabase/seed.prod.sql` berisi nilai yang disampaikan tim sebagai data usaha terkonfirmasi. Seed tersebut tidak membuktikan status database produksi. Retensi 30 hari di form memerlukan jadwal `pg_cron`; tim masih harus memeriksa `cron.job` dan riwayat job pada Supabase sebelum menyatakan pembersihan aktif.
-
-## Status uji dan pekerjaan tersisa
-
-- Branch `feat/merge-redesign`: lint dan typecheck lulus; Vitest lulus **32 tes pada 7 file**; build Next.js lokal lulus. Ini hasil lokal, bukan hasil Supabase produksi atau Vercel Preview.
-- Browser lokal sebelumnya tidak memiliki Supabase lokal terkonfigurasi; route yang memerlukan data usaha menampilkan keadaan gagal memuat. Mock Supabase, preview Vercel, tes HP asli, dan Lighthouse belum diklaim lulus.
-- Menurut informasi tim, data `outlet_settings` dan `services` di Supabase produksi telah ditandai `verified` pada 29 Desember 2026. Agent tidak memeriksa database produksi langsung.
-- Setelah deploy, tim perlu mengulang `verify-prod.ps1`, memeriksa `pg_cron`, booking dan nota WhatsApp, tracking `#KODE`, login staf/non-staf, serta Lighthouse pada perangkat nyata.
-- Konfirmasi detail pemilik, screenshot, video YouTube, poster, surat pernyataan, dan pengiriman Google Form tetap menjadi pekerjaan tim.
+- Konfirmasi izin publikasi nama pemilik dan detail hubungan personal.
+- Tambahkan tiga screenshot nyata dan cek metadata Website repositori GitHub.
+- Catat command cron tanpa secret dan ukur Lighthouse Mobile produksi.
+- Unggah video 3–5 menit, finalisasi Poster PDF (maks 10 MB, 2 QR), lengkapi Surat Pernyataan 4 poin dan konfirmasi hadir Expo UII 7 Januari 2027.
+- Submit Google Form sebelum 31 Desember 2026 pukul 23.00 WIB.

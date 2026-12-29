@@ -40,3 +40,7 @@ Review manusia menangkap bahwa `Link` ke `/mitra/keluar` dapat logout lewat GET/
 ## 2026-12-29: Audit detail pre-merge 0982244
 
 Maps tidak tampil, nota terpotong di viewport desktop yang ditargetkan, fallback `!booking` membingungkan, dan logo mitra tanpa nama aksesibel. Micro-polish memperbaiki teks estimasi dan tarif dinamis; paste berlabel “Kode booking:” kini dinormalisasi di browser. Hasil lokal: lint/typecheck/build lulus, 33 tes pada 7 file lulus, parser PowerShell dan diff check lulus. Mock Supabase tidak tersedia; bounding-box 1366×768, axe, Preview, dan HP belum diuji. Rincian ada di [`prompt-log.md`](./prompt-log.md).
+
+## 2026-12-29: Merge 4433e30 dan patch grand final
+
+Patch final merapikan akhiran estimasi Smart Care, metadata tanpa-cuci, dan warna tautan Maps. Lint/typecheck/build lulus; Vitest 33/33 pada 7 file. Bukti produksi (9/9 HTTP 200, RLS 401/200, cron succeeded, status verified) berasal dari tim, bukan request yang dijalankan agent. Izin publikasi identitas pemilik belum terkonfirmasi sehingga nama dan hubungan personal tetap tidak dimasukkan ke repo publik.

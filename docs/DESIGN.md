@@ -42,7 +42,7 @@ Kontainer berhenti melebar pada 1280px. Pada HP, tombol sekunder navigasi berada
 
 ## Bahasa transparansi
 
-Kalkulator menjelaskan bahwa server menghitung ulang nilai booking, berat akhir ditimbang saat diterima, ongkir gratis sampai 10 km lalu Rp1.000 per km lebih, dan tracking publik tidak menampilkan data pribadi. Tidak ada klaim jadwal retensi otomatis aktif di UI; tim perlu memeriksa `pg_cron` sebelum mengklaim pembersihan berjalan.
+Kalkulator menjelaskan hitung ulang server, penimbangan ulang, ongkir, dan privasi tracking. Tim melaporkan pada 29 Desember 2026 bahwa `hapus-booking-lama` (`0 2 * * *` UTC) dan `hapus-rate-limit` (`0 * * * *`) di Supabase produksi `active = true` dengan run terakhir `succeeded`; detail command tidak disalin karena tidak perlu dipublikasikan.
 
 ## Atribusi dan inspirasi pola
 
