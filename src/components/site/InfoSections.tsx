@@ -5,6 +5,7 @@ import { OpenStatus } from "./OpenStatus";
 import { waLink } from "@/lib/wa";
 import { farRateText } from "@/lib/pricing";
 import type { Outlet } from "@/lib/supabase/public";
+import { safeSiteUrl } from "@/lib/site-url";
 
 const wrap = "mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8";
 const h2 = "font-display text-[clamp(1.5rem,1.25rem+1vw,2rem)] leading-[1.15] font-bold tracking-tight text-ink";
@@ -12,6 +13,7 @@ const phone = (n: string) => `+${n.slice(0, 2)} ${n.slice(2, 5)}-${n.slice(5, 9)
 const iconProps = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
 
 export function InfoSections({ outlet }: { outlet: Outlet }) {
+  const mapsHref = safeSiteUrl(outlet.maps_url ?? undefined)?.toString();
   return (
     <>
       <section id="info" className="border-t border-line bg-sunken py-14 md:py-20">
@@ -61,6 +63,11 @@ export function InfoSections({ outlet }: { outlet: Outlet }) {
                 Disetrika {outlet.work_start.replace(":", ".")}–{outlet.work_end.replace(":", ".")} WIB
               </p>
               {outlet.address && <p className="mt-1 text-[14px] text-ink-2">{outlet.address}</p>}
+              {mapsHref && (
+                <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
+                  Buka di Google Maps
+                </a>
+              )}
             </div>
             {outlet.whatsapp_number && (
               <div className="flex flex-col rounded-card border border-line bg-surface p-5 shadow-card md:p-6">

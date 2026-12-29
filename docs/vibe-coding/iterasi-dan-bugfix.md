@@ -36,3 +36,7 @@
 ## 2026-12-29: Audit juri dan sinkronisasi data
 
 Review manusia menangkap bahwa `Link` ke `/mitra/keluar` dapat logout lewat GET/prefetch dan memberi staf pesan `bukan-staf`; tombol kembali memakai Server Action. Audit tambahan menemukan paste kode tracking, tombol “Di nota”, state form, dan alur Smart Care perlu diperbaiki. Perubahan serta hasil tes dirinci dalam [`prompt-log.md`](./prompt-log.md). Pemeriksaan berlaku lokal saja; Supabase produksi dan `pg_cron` tidak dibuka oleh agent.
+
+## 2026-12-29: Audit detail pre-merge 0982244
+
+Maps tidak tampil, nota terpotong di viewport desktop yang ditargetkan, fallback `!booking` membingungkan, dan logo mitra tanpa nama aksesibel. Micro-polish memperbaiki teks estimasi dan tarif dinamis; paste berlabel “Kode booking:” kini dinormalisasi di browser. Hasil lokal: lint/typecheck/build lulus, 33 tes pada 7 file lulus, parser PowerShell dan diff check lulus. Mock Supabase tidak tersedia; bounding-box 1366×768, axe, Preview, dan HP belum diuji. Rincian ada di [`prompt-log.md`](./prompt-log.md).

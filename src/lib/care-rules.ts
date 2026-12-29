@@ -23,7 +23,7 @@ export function careAdvice(fabric: Fabric, condition: Condition) {
   return {
     slug: "setrika-kiloan",
     confirm,
-    reason: condition === "payet" ? "Hiasan sensitif panas" : fabric === "halus" ? "Bahan sensitif panas" : fabric === "sprei" ? "Pastikan dulu barang ini kami terima" : "Bisa masuk setrika kiloan",
+    reason: condition === "payet" ? "Hiasan sensitif panas" : fabric === "halus" ? "Bahan sensitif panas" : fabric === "sprei" ? "Pastikan dulu barang ini kami terima" : "Bahan dan kondisinya sesuai untuk layanan kiloan",
     tips: [fabricTip[fabric], conditionTip[condition]].filter((t): t is string => !!t),
   };
 }

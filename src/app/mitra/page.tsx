@@ -69,7 +69,7 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
       <header className="sticky top-0 z-30 border-b border-line bg-surface shadow-header">
         <div className="mx-auto flex h-16 max-w-[1152px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Link href="/" className="inline-flex shrink-0 items-center gap-2">
+            <Link href="/" aria-label="Beranda Wiru Setrika" className="inline-flex shrink-0 items-center gap-2">
               <Image src="/icon.svg" alt="" width={32} height={32} unoptimized className="size-8 rounded-lg" />
             </Link>
             <div className="min-w-0 leading-tight">

@@ -14,6 +14,12 @@ test("tracking membersihkan kode, fragment, dan URL penuh sebelum submit", () =>
   }
 });
 
+test("tracking menerima prefiks 'Kode booking:' saat ditempel", () => {
+  const clean = normalizeTrackingInput("Kode booking: ABCD EF24");
+  expect(clean).toBe("ABCDEF24");
+  expect(parseTrackCode({ code: clean })).toBe("ABCDEF24");
+});
+
 test("tracking menolak input kosong atau kode yang tidak ada di alfabet booking", () => {
   expect(normalizeTrackingInput("")).toBe("");
   expect(parseTrackCode({ code: normalizeTrackingInput("") })).toBeNull();

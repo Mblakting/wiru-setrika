@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, MessageCircle, RotateCcw } from "lucide-react";
 import { careAdvice, careCode, conditions, fabrics, type Condition, type Fabric } from "@/lib/care-rules";
-import { qtyLabel, rupiah, waktu } from "@/lib/format";
+import { estimateTimeLabel, qtyLabel, rupiah } from "@/lib/format";
 import { estimate, type Service } from "@/lib/pricing";
 import { doneAt } from "@/lib/schedule";
 import { waLink } from "@/lib/wa";
@@ -93,7 +93,7 @@ export function Wizard({
   const careToken = fabric && condition ? careCode(fabric, condition) : null;
   const label = (list: readonly (readonly [string, string])[], id: string) => list.find((x) => x[0] === id)?.[1].toLowerCase();
 
-  const announcement = step === 4 && advice ? (advice.confirm ? "Saran: tanyakan dulu sebelum antar." : "Saran: bisa setrika kiloan.") : "";
+  const announcement = step === 4 && advice ? (advice.confirm ? "Saran: tanyakan dulu sebelum antar." : "Panduan bahan dan tips tersedia.") : "";
   if (step === 4 && advice) {
     const ask = `Halo ${brand}, saya mau tanya: ${label(fabrics, fabric)}, kondisi ${label(conditions, condition)}, sekitar ${qtyLabel(qty, "kg")}. Bisa disetrika?`;
     return (
@@ -105,7 +105,7 @@ export function Wizard({
           }`}
         >
           {advice.confirm ? <AlertTriangle size={14} strokeWidth={2} aria-hidden /> : <Check size={14} strokeWidth={2.5} aria-hidden />}
-          {advice.confirm ? "Perlu konfirmasi dulu" : "Bisa setrika kiloan"}
+          {advice.confirm ? "Perlu konfirmasi dulu" : "Saran umum"}
         </span>
 
         <h2 ref={(element) => { stepHeading.current = element; }} tabIndex={-1} className="mt-3 font-display text-2xl font-bold tracking-tight text-ink">
@@ -129,7 +129,7 @@ export function Wizard({
           {result?.total != null ? (
             <p className="tabular text-[15px] text-ink-2">
               Perkiraan biaya <strong className="font-bold text-ink">{rupiah(result.total)}</strong>
-              {finish ? `, selesai sekitar ${finish} bila diantar sekarang` : ""}
+              {finish ? `, selesai ${finish} bila diantar sekarang` : ""}
             </p>
           ) : (
             <p className="text-[15px] text-ink-2">Harga belum tersedia, tanyakan lewat WA.</p>
@@ -162,7 +162,11 @@ export function Wizard({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!ready) return;
-    if (step === 3 && result?.hours != null) setFinish(waktu(doneAt(new Date(), result.hours, work) ?? new Date()));
+    if (step === 3 && result?.hours != null) {
+      const now = new Date();
+      const done = doneAt(now, result.hours, work);
+      setFinish(done ? estimateTimeLabel(now, done) : null);
+    }
     setStep(step + 1);
   };
 

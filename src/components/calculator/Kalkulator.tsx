@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { MAX_KM, estimate, farRateText, type Method, type Service } from "@/lib/pricing";
 import { doneAt, hoursPerDay, isWithinWorkHours, workWeek } from "@/lib/schedule";
-import { durationLabel, estimateTimeLabel, qtyLabel, rupiah, waktu } from "@/lib/format";
+import { durationLabel, estimateTimeLabel, kmLabel, qtyLabel, rupiah, waktu } from "@/lib/format";
 import { feeLabel, orderMessage, waLink } from "@/lib/wa";
 import type { Outlet } from "@/lib/supabase/public";
 import { careNoteFromCode } from "@/lib/care-rules";
@@ -154,8 +154,8 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
   return (
     <>
       {/* Ringkasan layanan dan nota estimasi */}
-      <section className="mx-auto max-w-[1280px] px-4 pb-6 pt-4 sm:px-6 sm:pb-12 sm:pt-8 md:pb-16 md:pt-10 lg:px-8">
-        <div className="mb-5 flex flex-col gap-3 border-b border-line pb-5 sm:mb-8 sm:gap-5 sm:pb-8 lg:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+      <section className="mx-auto max-w-[1280px] px-4 pb-6 pt-4 sm:px-6 sm:pb-12 sm:pt-8 md:pb-16 md:pt-6 lg:px-8">
+        <div className="mb-5 flex flex-col gap-3 border-b border-line pb-5 sm:mb-8 sm:gap-5 sm:pb-6 lg:mb-8 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
           <div className="min-w-0">
             <h1 className="max-w-[18ch] font-display text-[clamp(2rem,1.35rem+2.8vw,3.1rem)] leading-[1.06] font-bold tracking-tight text-ink text-balance">
               {outlet.tagline ?? "Tahu biaya sebelum antar"}
@@ -460,7 +460,7 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                       {result.hours !== null && !now
                         ? "Menghitung..."
                         : doneText
-                          ? `Perkiraan selesai: ${doneText}`
+                          ? `Selesai: ${doneText}`
                           : "Jam selesai dikonfirmasi lewat WA"}
                     </p>
                     {now && !isWithinWorkHours(now, outlet) && (
@@ -487,7 +487,7 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                   </div>
                 ) : (
                   <p className="mt-4 rounded-xl bg-sunken px-3.5 py-2.5 text-center text-[13px] text-muted">
-                    {needKm ? "Isi perkiraan jarak dulu" : outlet.whatsapp_number ? "Lengkapi nota untuk melanjutkan" : "Pemesanan belum aktif, menunggu nomor WA"}
+                    {needKm ? "Isi perkiraan jarak dulu" : !booking ? "Booking online belum aktif, kirim lewat WA" : outlet.whatsapp_number ? "Lengkapi nota untuk melanjutkan" : "Pemesanan belum aktif, menunggu nomor WA"}
                   </p>
                 )}
                 {result.total !== null && !needKm && outlet.whatsapp_number && (
@@ -505,7 +505,11 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                   <ul className="mt-2 grid gap-1.5 text-[12.5px] leading-snug text-ink-2">
                     <li>Total perkiraan dihitung ulang di server saat booking.</li>
                     <li>Berat akhir ditimbang saat pakaian diterima.</li>
-                    <li>Ongkir gratis sampai 10 km; selebihnya Rp1.000 per km lebih, tidak dikali berat.</li>
+                    <li>
+                      Ongkir gratis sampai {kmLabel(outlet.free_radius_km)}; selebihnya {outlet.delivery_rate_per_km === null
+                        ? "dikonfirmasi lewat WA"
+                        : `${rupiah(outlet.delivery_rate_per_km)} per km lebih${outlet.delivery_rate_per_kg ? " per kg" : ", tidak dikali berat"}`}.
+                    </li>
                     <li>Kode lacak hanya menampilkan tahap, tanpa nama, nomor WA, atau alamat.</li>
                   </ul>
                 </section>
