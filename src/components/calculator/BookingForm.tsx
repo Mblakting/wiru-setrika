@@ -7,12 +7,19 @@ import type { Method } from "@/lib/pricing";
 import { orderMessage, waLink, type Order } from "@/lib/wa";
 
 export type Draft = { items: { serviceId: string; qty: number }[]; method: Method; distanceKm: number | null; order: Order };
+export type BookingValues = { name: string; whatsapp: string; address: string; pickupAt: string; notes: string; consent: boolean };
 
 const field = "mt-1.5 h-11 w-full rounded-control border border-line-strong bg-surface px-3.5 text-base text-ink transition-colors hover:border-ink-2 aria-invalid:border-danger";
 const primary = "flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-nila px-5 text-[14px] font-semibold text-surface transition-[background-color,scale] duration-120 ease-out-soft hover:bg-nila-hover active:scale-[.98] disabled:opacity-60";
 const secondary = "flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-5 text-[14px] font-semibold text-ink transition-[background-color,border-color,scale] duration-120 ease-out-soft hover:border-ink-2 hover:bg-sunken active:scale-[.98] disabled:opacity-60";
 
-export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsapp: string | null; onBack: () => void }) {
+export function BookingForm({ draft, whatsapp, values, onValuesChange, onBack }: {
+  draft: Draft;
+  whatsapp: string | null;
+  values: BookingValues;
+  onValuesChange: (values: BookingValues) => void;
+  onBack: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState("");
@@ -24,8 +31,16 @@ export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsap
     return { min: wib(Date.now()), max: wib(Date.now() + 14 * 86400_000) };
   });
   const heading = useRef<HTMLHeadingElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const pickup = draft.method === "antar_jemput";
   useEffect(() => heading.current?.focus(), [done]);
+  useEffect(() => {
+    if (!Object.keys(errors).length) return;
+    const first = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (!first) return;
+    first.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    first.focus({ preventScroll: true });
+  }, [errors]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -109,16 +124,24 @@ export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsap
     );
   }
 
-  const input = (name: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
+  const input = (name: keyof Pick<BookingValues, "name" | "whatsapp" | "address" | "pickupAt" | "notes">, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <label className="block">
       <span className="text-[14px] font-semibold text-ink">{label}</span>
-      <input name={name} className={field} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `err-${name}` : undefined} {...props} />
+      <input
+        name={name}
+        value={values[name]}
+        onChange={(event) => onValuesChange({ ...values, [name]: event.target.value })}
+        className={field}
+        aria-invalid={Boolean(errors[name])}
+        aria-describedby={errors[name] ? `err-${name}` : undefined}
+        {...props}
+      />
       {errors[name] && <span id={`err-${name}`} className="mt-1 block text-[13px] text-danger">{errors[name]}</span>}
     </label>
   );
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-3.5 pt-4">
+    <form ref={form} onSubmit={submit} noValidate className="grid gap-3.5 pt-4">
       <div className="flex items-center justify-between gap-2">
         <h3 ref={heading} tabIndex={-1} className="font-display text-xl font-bold text-ink">Data booking</h3>
         <span className="rounded-full bg-nila-tint px-2.5 py-0.5 text-[12px] font-semibold text-nila">Langkah 2/2</span>
@@ -130,7 +153,7 @@ export function BookingForm({ draft, whatsapp, onBack }: { draft: Draft; whatsap
       {input("notes", "Catatan (boleh kosong)", { maxLength: 300, readOnly: busy })}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] size-px" />
       <label className="flex gap-3 rounded-xl bg-sunken p-3 text-[13px] leading-relaxed text-ink-2">
-        <input type="checkbox" name="consent" className="mt-0.5 size-4 shrink-0 accent-nila" />
+        <input type="checkbox" name="consent" checked={values.consent} onChange={(event) => onValuesChange({ ...values, consent: event.target.checked })} aria-invalid={Boolean(errors.consent)} className="mt-0.5 size-4 shrink-0 accent-nila" />
         <span>Saya setuju nama, nomor WA, dan alamat dipakai untuk mengurus pesanan ini, dan dihapus 30 hari setelah pesanan selesai atau batal.</span>
       </label>
       {errors.consent && <p className="text-[13px] text-danger">{errors.consent}</p>}

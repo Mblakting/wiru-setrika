@@ -11,15 +11,14 @@ import {
   LogOut,
   MessageCircle,
   Package,
-  RotateCcw,
   Shirt,
   Truck,
   X,
 } from "lucide-react";
-import { qtyLabel, rupiah, waktu } from "@/lib/format";
+import { kmLabel, qtyLabel, rupiah, waktu } from "@/lib/format";
 import { requireStaff } from "@/lib/supabase/server";
 import { flow, statusLabel, type Status } from "@/lib/timeline";
-import { waLink } from "@/lib/wa";
+import { statusUpdateMessage, waLink } from "@/lib/wa";
 import { setStatus, signOut } from "./actions";
 import { SubmitButton } from "./SubmitButton";
 
@@ -113,7 +112,7 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
               key={s ?? "aktif"}
               href={s ? `/mitra?status=${s}` : "/mitra"}
               aria-current={filter === s ? "page" : undefined}
-              className="inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-[13px] font-semibold text-ink-2 transition-colors hover:border-nila hover:text-nila aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-surface"
+              className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-[13px] font-semibold text-ink-2 transition-colors hover:border-nila hover:text-nila aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-surface"
             >
               {s ? statusLabel[s] : "Aktif"}
             </Link>
@@ -180,7 +179,7 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
                     <p className="tabular flex items-start gap-1.5 text-[13px] text-ink-2">
                       <Truck size={14} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0 text-nila" />
                       <span>
-                        Jemput {r.pickup_at && waktu(new Date(r.pickup_at))}, {r.pickup_address}, ±{r.estimated_distance_km} km, ongkir{" "}
+                        Jemput {r.pickup_at && waktu(new Date(r.pickup_at))}, {r.pickup_address}{r.estimated_distance_km !== null ? `, sekitar ${kmLabel(r.estimated_distance_km)}` : ""}, ongkir{" "}
                         {r.delivery_fee === null ? "belum dikonfirmasi" : rupiah(r.delivery_fee)}
                       </span>
                     </p>
@@ -214,7 +213,13 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
                   <a
                     href={waLink(
                       r.customer_wa,
-                      `Halo ${r.customer_name}, pesanan ${r.booking_code} berstatus ${statusLabel[r.status].toLowerCase()}.`,
+                      statusUpdateMessage({
+                        brand: "Wiru Setrika",
+                        customerName: r.customer_name,
+                        bookingCode: r.booking_code,
+                        status: r.status,
+                        method: r.delivery_method === "antar_jemput" ? "antar_jemput" : "antar_sendiri",
+                      }),
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -226,7 +231,7 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
                   {(r.status === "dipesan" || r.status === "diterima") && (
                     <details className="sm:ml-auto">
                       <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full px-3 text-[13.5px] font-semibold text-danger hover:bg-danger-soft [&::-webkit-details-marker]:hidden">
-                        <RotateCcw size={14} strokeWidth={1.75} aria-hidden />
+                        <X size={14} strokeWidth={1.75} aria-hidden />
                         <span>Batalkan</span>
                       </summary>
                       <div className="mt-2">

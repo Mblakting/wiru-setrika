@@ -30,7 +30,7 @@ export function Header({ outlet }: { outlet: Outlet }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface shadow-header">
       <div className="mx-auto flex h-16 max-w-[1280px] items-stretch justify-between md:h-[76px]">
-        {/* Adaptasi brand anchor blok kiri + gelombang organik ala IRIS, memakai warna nila Wiru */}
+        {/* Blok nama dan lipatan kain nila sebagai penanda merek. */}
         <div className="relative flex shrink-0 items-stretch">
           <Link
             href="/"
@@ -56,11 +56,11 @@ export function Header({ outlet }: { outlet: Outlet }) {
             className="-ml-px h-full w-7 shrink-0 sm:w-10"
           >
             <path
-              d="M0,0 L20,0 C34,18 44,32 34,54 C28,67 22,74 16,80 L0,80 Z"
+              d="M0,0 H24 L44,40 L24,80 H0 Z"
               fill="#E5EDF6"
             />
             <path
-              d="M0,0 L12,0 C24,18 33,34 23,55 C17,67 12,74 7,80 L0,80 Z"
+              d="M0,0 H12 L32,40 L12,80 H0 Z"
               fill="#1F4E86"
             />
           </svg>

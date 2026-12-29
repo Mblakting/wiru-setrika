@@ -1,32 +1,49 @@
 # DESIGN: Nota, label, dan lurik
 
-## Arah visual
+## Arah dan alasan desain
 
-Wiru Setrika membantu warga melihat perkiraan biaya setrika dan meneruskan pesanan tanpa tanya berulang. Karakter visualnya rapi, terus terang, dan hangat; bentuk nota dan label pakaian menjadi penanda khas. Tidak memakai foto stok, klaim pelanggan, gradien dekoratif, glow, atau emoji sebagai ikon.
+Produk ini membantu pelanggan jasa setrika rumahan di Desa Senden, Kecamatan Ngawen, Klaten memahami perkiraan biaya sebelum mengirim pakaian. Karakternya rapi, terus terang, dan hangat.
 
-## Token dan tipografi
+Nota adalah momen utama karena menjawab pertanyaan praktis pelanggan: berapa biaya, bagaimana pengambilan, dan kapan perkiraan selesai. Label dan tali jemuran memberi bahasa visual yang menghubungkan empat tahap tracking dengan proses pakaian. Lurik menjadi tanda kecil khas pada nota dan beberapa kartu hasil; navigasi, latar, dan tombol tetap tenang supaya isi lebih mudah dipindai.
 
-Implementasi memakai Tailwind CSS v4 di `src/app/globals.css`. Latar `bg` adalah `#FAFAFC`, permukaan `#FFFFFF`, bidang lembut `#F4F6F8`, tinta utama `#16222B`, tinta sekunder `#44535E`, dan aksen nila `#1F4E86`. Radius kontrol 10px, kartu 16px, dan stage 20px. Outline fokus memakai nila. Ada dua font lokal: Bricolage Grotesque untuk judul dan Plus Jakarta Sans untuk isi; keduanya sudah menjadi dependency proyek.
+Teks menyebut fakta spesifik, bukan slogan. Angka layanan bersumber dari data outlet; tidak ada testimoni, jumlah pelanggan, atau foto outlet yang direka. Smart Care selalu disebut sebagai panduan berbasis aturan, bukan AI atau diagnosis.
 
-Garis lurik `lurik-top` dipakai sebagai aksen pada nota dan beberapa kartu hasil. `rail-bar` membentuk rel visual pada diagram tahap pakaian. Animasi baru mengikuti `prefers-reduced-motion`; CSS dasar membatasi overflow horizontal, tetapi hasil responsif tetap perlu diuji pada browser.
+## Warna dan tipografi
 
-## Susunan halaman
+Token diimplementasikan lewat Tailwind CSS v4 dalam `src/app/globals.css`.
 
-- Header sticky memuat identitas, status penerimaan order, navigasi, dan aksi menuju nota. Navigasi kecil memakai menu mobile.
-- Beranda menempatkan ringkasan layanan dan kalkulator nota berdampingan pada layar lebar, lalu daftar tarif dan tahap pengerjaan. Bagian panduan bahan mengarah ke Smart Care.
-- Nota merangkum layanan, berat atau jumlah, metode antar, jarak, ongkir, perkiraan waktu, dan total sebelum booking.
-- Tracking menerima kode booking dan menunjukkan tahapan tanpa memaparkan nama, nomor WhatsApp, alamat, atau catatan pribadi.
-- Smart Care bertanya tentang kain, kondisi, dan perkiraan berat. Sarannya berasal dari aturan perawatan lokal, bukan model AI.
-- Panel `/mitra` memakai autentikasi staf dan RLS yang sudah ada. Tombol Keluar staf memakai Server Action `signOut`; Route Handler `/mitra/keluar` hanya menangani pengeluaran sesi non-staf dari `requireStaff()`. Semua pemakaian `next/image` untuk `/icon.svg` memakai `unoptimized` agar SVG lokal tidak masuk optimizer gambar.
+| Token | Nilai | Pemakaian |
+|---|---|---|
+| `bg` | `#FAFAFC` | Latar halaman |
+| `surface` | `#FFFFFF` | Nota, kartu, dan input |
+| `sunken` | `#F4F6F8` | Bidang sekunder dan state pilihan |
+| `line` | `#E4E8EC` | Pemisah |
+| `line-strong` | `#7A8892` | Batas kontrol |
+| `ink` | `#16222B` | Teks utama |
+| `ink-2` | `#44535E` | Teks sekunder |
+| `muted` | `#56646E` | Keterangan |
+| `nila` | `#1F4E86` | Aksi utama dan fokus |
+| `nila-hover` | `#183F6D` | Hover aksi |
+| `nila-tint` | `#F1F5FA` | Penekanan ringan |
+| `danger` | `#A2302A` | Error |
 
-## Komponen dan aksesibilitas
+Bricolage Grotesque dipakai untuk judul dan Plus Jakarta Sans untuk isi. Keduanya dipasang lokal lewat paket yang sudah ada. Harga, berat, jarak, dan kode memakai angka tabular. Fokus keyboard terlihat; gerak mengikuti `prefers-reduced-motion`.
 
-Tombol dan kontrol berukuran setidaknya 44px pada sebagian besar aksi utama. Form mempertahankan label, deskripsi error, validasi, dan pesan live region yang ada. Status memakai teks beserta ikon, bukan warna saja. Heading, fokus keyboard, kontras, dan ukuran target perlu tetap diperiksa setiap ada perubahan.
+## Layout dan interaksi
 
-## Batas desain dan konten
+Kontainer berhenti melebar pada 1280px. Pada HP, tombol sekunder navigasi berada di menu header dan nota dinaikkan dekat layar pertama. Pada layar lebar, ringkasan layanan dan nota berbagi area. Katalog memakai baris harga agar satuan, minimum, durasi, dan tarif mudah dibandingkan; filter kategori hanya muncul bila ada lebih dari satu kategori layanan.
 
-Tampilan tidak mengubah kontrak server, validasi ketat, perhitungan harga, aturan ongkir, autentikasi, atau privasi tracking. Angka dan data outlet tetap berasal dari konfigurasi usaha; status verifikasi pending tetap ditampilkan. Klaim konfirmasi pemilik, foto usaha, hasil Lighthouse, dan hasil uji produksi hanya boleh ditambahkan setelah benar-benar tersedia.
+- **Nota:** subtotal tiap baris, ongkir, total besar, perkiraan selesai, dan cara hitung berada dalam kartu bergaris lurik.
+- **Booking:** form merupakan langkah berikutnya dalam kartu yang sama. Nilai form tinggal di state memori agar kembali ke nota tidak menghapus isian; PII tidak disimpan ke storage browser.
+- **Tracking:** kode dibersihkan di browser, termasuk saat ditempel dari URL atau fragment. API tetap menerima payload strict berisi `{ code }` saja.
+- **Smart Care:** satu pertanyaan per langkah. Hanya pilihan yang tidak meminta konfirmasi bisa membawa kode allowlist, berat, dan catatan baku ke nota. Pilihan sensitif mengarahkan pelanggan bertanya kepada pemilik.
+- **Panel mitra:** login staf dan RLS dipertahankan. Tombol Keluar staf menggunakan Server Action `signOut`; Route Handler `/mitra/keluar` khusus untuk guard sesi non-staf.
+- **Status validasi:** aside “Data belum divalidasi pemilik” hanya tampil bila `verification_status === "pending"`; data verified tidak menampilkan banner itu.
 
-## Asal adaptasi
+## Bahasa transparansi
 
-Konsep nota dan label serta palet nila berasal dari eksplorasi desain Wiru. Beberapa tata letak editorial, kontrol pill, dan rel visual diadaptasi dari referensi desain rekan tim; implementasi final memakai aset dan warna proyek, tanpa menambahkan gambar eksternal. Detail lisensi aset proyek tercatat di `public/ATTRIBUTION.md`.
+Kalkulator menjelaskan bahwa server menghitung ulang nilai booking, berat akhir ditimbang saat diterima, ongkir gratis sampai 10 km lalu Rp1.000 per km lebih, dan tracking publik tidak menampilkan data pribadi. Tidak ada klaim jadwal retensi otomatis aktif di UI; tim perlu memeriksa `pg_cron` sebelum mengklaim pembersihan berjalan.
+
+## Atribusi dan inspirasi pola
+
+Katalog ke aksi, ringkasan transaksi, dan akses cek pesanan adalah pola UX e-commerce umum. Implementasi ini tidak menyalin kode, logo, foto, ilustrasi, atau aset merek pihak ketiga. Blok identitas, lipatan bersudut, lurik, warna nila, dan bahasa layanan dibuat khusus untuk Wiru Setrika. Lisensi paket langsung tercatat di [`../public/ATTRIBUTION.md`](../public/ATTRIBUTION.md).

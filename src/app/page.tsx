@@ -17,15 +17,15 @@ export default async function Page() {
   const { outlet, services, fetchedAt } = data;
   return (
     <>
-      {outlet.verification_status === "pending" && (
-        <p className="flex items-center justify-center gap-2 border-b border-line bg-sunken px-4 py-2 text-center text-[13px] font-medium text-ink-2">
-          <Info size={14} strokeWidth={1.75} aria-hidden className="shrink-0 text-nila" />
-          <span>Data belum divalidasi pemilik</span>
-        </p>
-      )}
       <StaleNotice fetchedAt={fetchedAt} />
       <Header outlet={outlet} />
       <main>
+        {outlet.verification_status === "pending" && (
+          <aside aria-label="Status validasi data" className="flex items-center justify-center gap-2 border-b border-line bg-sunken px-4 py-2 text-center text-[13px] font-medium text-ink-2">
+            <Info size={14} strokeWidth={1.75} aria-hidden className="shrink-0 text-nila" />
+            <span>Data belum divalidasi pemilik</span>
+          </aside>
+        )}
         <Kalkulator outlet={outlet} services={services} booking={bookingEnabled()} />
 
         {/* Empat tahap pengerjaan — adaptasi showcase rail pakaian */}

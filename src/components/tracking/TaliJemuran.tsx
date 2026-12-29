@@ -20,7 +20,7 @@ export function Jemuran({ status, times = {}, method }: { status?: TrackStatus; 
   return (
     <div className="rounded-stage border border-line bg-sunken px-4 py-6 sm:px-6 md:px-8 md:py-8">
       <div className="relative">
-        {/* Rel horizontal logam pada desktop, terinspirasi showcase rail pakaian IRIS */}
+        {/* Rel sederhana menahan label tahap pengerjaan pada layar lebar. */}
         <div aria-hidden className="rail-bar hidden h-2.5 w-full rounded-full md:block">
           <div className="flex h-full items-center justify-between px-1">
             <span className="size-1.5 rounded-full bg-ink-2/50" />

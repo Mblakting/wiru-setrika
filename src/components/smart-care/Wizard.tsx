@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, MessageCircle, RotateCcw } from "lucide-react";
-import { careAdvice, conditions, fabrics, type Condition, type Fabric } from "@/lib/care-rules";
+import { careAdvice, careCode, conditions, fabrics, type Condition, type Fabric } from "@/lib/care-rules";
 import { qtyLabel, rupiah, waktu } from "@/lib/format";
 import { estimate, type Service } from "@/lib/pricing";
 import { doneAt } from "@/lib/schedule";
@@ -17,16 +17,18 @@ function Choices<T extends string>({
   options,
   value,
   onChange,
+  onHeadingRef,
 }: {
   legend: string;
   name: string;
   options: readonly (readonly [T, string])[];
   value: T | "";
   onChange: (v: T) => void;
+  onHeadingRef: (element: HTMLLegendElement | null) => void;
 }) {
   return (
     <fieldset>
-      <legend className="mb-4 font-display text-2xl font-bold tracking-tight text-ink">{legend}</legend>
+      <legend ref={onHeadingRef} tabIndex={-1} className="mb-4 font-display text-2xl font-bold tracking-tight text-ink">{legend}</legend>
       <div className="grid gap-2.5 sm:grid-cols-2">
         {options.map(([id, label]) => {
           const selected = value === id;
@@ -82,10 +84,13 @@ export function Wizard({
   const [condition, setCondition] = useState<Condition | "">("");
   const [kg, setKg] = useState("3");
   const [finish, setFinish] = useState<string | null>(null);
+  const stepHeading = useRef<HTMLElement | null>(null);
+  useEffect(() => { stepHeading.current?.focus(); }, [step]);
 
   const qty = Number(kg.replace(",", "."));
   const result = service ? estimate([{ service, qty }]) : null;
   const advice = fabric && condition ? careAdvice(fabric, condition) : null;
+  const careToken = fabric && condition ? careCode(fabric, condition) : null;
   const label = (list: readonly (readonly [string, string])[], id: string) => list.find((x) => x[0] === id)?.[1].toLowerCase();
 
   const announcement = step === 4 && advice ? (advice.confirm ? "Saran: tanyakan dulu sebelum antar." : "Saran: bisa setrika kiloan.") : "";
@@ -100,10 +105,10 @@ export function Wizard({
           }`}
         >
           {advice.confirm ? <AlertTriangle size={14} strokeWidth={2} aria-hidden /> : <Check size={14} strokeWidth={2.5} aria-hidden />}
-          {advice.confirm ? "Perlu konfirmasi dulu" : "Aman untuk setrika kiloan"}
+          {advice.confirm ? "Perlu konfirmasi dulu" : "Bisa setrika kiloan"}
         </span>
 
-        <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink">
+        <h2 ref={(element) => { stepHeading.current = element; }} tabIndex={-1} className="mt-3 font-display text-2xl font-bold tracking-tight text-ink">
           {advice.confirm ? "Tanyakan dulu sebelum antar" : "Bisa setrika kiloan"}
         </h2>
         <p className="mt-1.5 text-[15px] text-ink-2">{advice.reason}</p>
@@ -135,11 +140,11 @@ export function Wizard({
           {advice.confirm && whatsapp && (
             <a href={waLink(whatsapp, ask)} target="_blank" rel="noopener noreferrer" className={primaryBtn}>
               <MessageCircle size={16} strokeWidth={1.75} aria-hidden />
-              <span>Tanya lewat WA</span>
+              <span>Tanyakan pemilik via WA</span>
             </a>
           )}
-          {result?.total != null && (
-            <Link href={`/?kg=${qty}#nota`} className={advice.confirm ? secondaryBtn : primaryBtn}>
+          {!advice.confirm && result?.total != null && careToken && (
+            <Link href={`/?kg=${encodeURIComponent(String(Math.round(qty * 10) / 10))}&care=${encodeURIComponent(careToken)}#nota`} className={primaryBtn}>
               <span>Pakai di nota</span>
               <ArrowRight size={16} strokeWidth={2} aria-hidden />
             </Link>
@@ -176,11 +181,11 @@ export function Wizard({
         </div>
       </div>
 
-      {step === 1 && <Choices legend="Jenis kainnya apa?" name="kain" options={fabrics} value={fabric} onChange={setFabric} />}
-      {step === 2 && <Choices legend="Ada kondisi khusus?" name="kondisi" options={conditions} value={condition} onChange={setCondition} />}
+      {step === 1 && <Choices legend="Jenis kainnya apa?" name="kain" options={fabrics} value={fabric} onChange={setFabric} onHeadingRef={(element) => { stepHeading.current = element; }} />}
+      {step === 2 && <Choices legend="Ada kondisi khusus?" name="kondisi" options={conditions} value={condition} onChange={setCondition} onHeadingRef={(element) => { stepHeading.current = element; }} />}
       {step === 3 && (
         <label className="block">
-          <span className="mb-3 block font-display text-2xl font-bold tracking-tight text-ink">Perkiraan beratnya?</span>
+          <span ref={(element) => { stepHeading.current = element; }} tabIndex={-1} className="mb-3 block font-display text-2xl font-bold tracking-tight text-ink">Perkiraan beratnya?</span>
           <span className="flex items-center gap-3">
             <input
               inputMode="decimal"

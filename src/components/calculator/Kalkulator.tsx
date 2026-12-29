@@ -19,15 +19,14 @@ import {
   X,
 } from "lucide-react";
 import { MAX_KM, estimate, farRateText, type Method, type Service } from "@/lib/pricing";
-import { doneAt, hoursPerDay, workWeek } from "@/lib/schedule";
-import { durationLabel, qtyLabel, rupiah, waktu } from "@/lib/format";
+import { doneAt, hoursPerDay, isWithinWorkHours, workWeek } from "@/lib/schedule";
+import { durationLabel, estimateTimeLabel, qtyLabel, rupiah, waktu } from "@/lib/format";
 import { feeLabel, orderMessage, waLink } from "@/lib/wa";
 import type { Outlet } from "@/lib/supabase/public";
-import { OpenStatus } from "@/components/site/OpenStatus";
-import { BookingForm, type Draft } from "./BookingForm";
+import { careNoteFromCode } from "@/lib/care-rules";
+import { BookingForm, type BookingValues, type Draft } from "./BookingForm";
 
 const press = "transition-[color,background-color,border-color,scale] duration-120 ease-out-soft active:scale-[.98] active:duration-80";
-const icon = { size: 17, strokeWidth: 1.75, "aria-hidden": true } as const;
 const categories = [["kiloan", "Kiloan"], ["express", "Express"], ["satuan", "Satuan"]] as const;
 type CatFilter = "all" | (typeof categories)[number][0];
 const parse = (v: string) => Number((v || "x").replace(",", "."));
@@ -35,6 +34,8 @@ const parse = (v: string) => Number((v || "x").replace(",", "."));
 export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; services: Service[]; booking: boolean }) {
   // langkah 2 di panel yang sama; isian nota tetap tersimpan saat kembali
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [bookingValues, setBookingValues] = useState<BookingValues>({ name: "", whatsapp: "", address: "", pickupAt: "", notes: "", consent: false });
+  const [careApplied, setCareApplied] = useState(false);
   const [catFilter, setCatFilter] = useState<CatFilter>("all");
   const priced = services.filter((s) => s.price !== null);
   const first = (s: Service) => String(s.min_qty);
@@ -44,11 +45,20 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    // datang dari Smart Care: /?kg=3.5#nota
+    // Prefill dari Smart Care diperiksa setelah mount agar SSR tetap stabil.
     const fromCare = setTimeout(() => {
-      const kg = Number(new URLSearchParams(window.location.search).get("kg"));
+      const params = new URLSearchParams(window.location.search);
+      const rawKg = Number(params.get("kg"));
       const target = priced.find((s) => s.slug === "setrika-kiloan");
-      if (target && kg >= 0.5 && kg <= 50) setQty((q) => ({ ...q, [target.slug]: String(kg) }));
+      if (target && Number.isFinite(rawKg) && rawKg >= target.min_qty && rawKg <= 50) {
+        const kg = Math.round(rawKg * 10) / 10;
+        if (kg >= target.min_qty) setQty((q) => ({ ...q, [target.slug]: String(kg) }));
+      }
+      const careNote = careNoteFromCode(params.get("care"));
+      if (careNote) {
+        setBookingValues((values) => values.notes ? values : { ...values, notes: careNote });
+        setCareApplied(true);
+      }
       setNow(new Date());
     });
     const every = setInterval(() => setNow(new Date()), 60_000);
@@ -99,9 +109,9 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
 
   const focusNota = () => {
     const el = document.querySelector<HTMLElement>("#nota");
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
-    const input = document.querySelector<HTMLInputElement>("#nota input[inputmode]");
-    setTimeout(() => (input ?? el)?.focus(), 180);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    setTimeout(() => el?.focus({ preventScroll: true }), reduced ? 0 : 180);
   };
 
   const km = method === "antar_jemput" && distance.trim() ? parse(distance) : null;
@@ -109,8 +119,16 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
   const items = priced.filter((s) => s.slug in qty).map((s) => ({ service: s, qty: parse(qty[s.slug]) }));
   const result = estimate(items, { rules: outlet, method, km: kmInvalid ? null : km });
   const done = now && result.hours !== null ? doneAt(now, result.hours, outlet) : null;
-  const doneText = done ? waktu(done) : null;
+  const doneText = done && now ? estimateTimeLabel(now, done) : null;
   const needKm = method === "antar_jemput" && (km === null || kmInvalid);
+  const extraKm = km !== null && km > outlet.free_radius_km ? Math.ceil(km - outlet.free_radius_km - 1e-9) : 0;
+  const deliveryLabel = needKm
+    ? "Isi jarak"
+    : extraKm > 0 && result.fee !== null && outlet.delivery_rate_per_km !== null && outlet.delivery_rate_per_kg === false
+      ? `+${extraKm} km lebih × ${rupiah(outlet.delivery_rate_per_km)} = ${rupiah(result.fee)}`
+      : km !== null && km <= outlet.free_radius_km
+        ? `Gratis (≤ ${outlet.free_radius_km} km)`
+        : feeLabel(result.fee);
   const order = result.total === null ? null : {
     brand: outlet.brand_name,
     lines: result.lines.map((l) => ({ name: l.service.name, qty: l.billed!, unit: l.service.unit, subtotal: l.subtotal! })),
@@ -135,18 +153,15 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
 
   return (
     <>
-      {/* Hero section — mengikuti struktur editorial split header + showcase ala IRIS /merchandise */}
-      <section className="mx-auto max-w-[1280px] px-4 pb-12 pt-8 sm:px-6 md:pb-16 md:pt-10 lg:px-8">
-        <div className="mb-8 flex flex-col gap-5 border-b border-line pb-8 lg:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+      {/* Ringkasan layanan dan nota estimasi */}
+      <section className="mx-auto max-w-[1280px] px-4 pb-6 pt-4 sm:px-6 sm:pb-12 sm:pt-8 md:pb-16 md:pt-10 lg:px-8">
+        <div className="mb-5 flex flex-col gap-3 border-b border-line pb-5 sm:mb-8 sm:gap-5 sm:pb-8 lg:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
           <div className="min-w-0">
-            <div className="mb-3">
-              <OpenStatus opening={outlet.opening_hours} variant="pill" />
-            </div>
             <h1 className="max-w-[18ch] font-display text-[clamp(2rem,1.35rem+2.8vw,3.1rem)] leading-[1.06] font-bold tracking-tight text-ink text-balance">
               {outlet.tagline ?? "Tahu biaya sebelum antar"}
             </h1>
             <p className="mt-3 max-w-[54ch] text-[15px] leading-relaxed text-ink-2">
-              Hitung perkiraan berat, ongkir, dan jam selesai di nota. Tanpa daftar akun, langsung booking atau kirim ke WhatsApp.
+              Jasa setrika saja (tanpa cuci) di {outlet.address ?? "Ngawen, Klaten"}. Hitung perkiraan biaya, ongkir, dan waktu selesai sebelum mengantar.
             </p>
           </div>
 
@@ -161,14 +176,14 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
             </button>
             <Link
               href="/tracking"
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-[13.5px] font-semibold text-ink shadow-card hover:border-nila hover:text-nila ${press}`}
+              className={`hidden min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-[13.5px] font-semibold text-ink shadow-card hover:border-nila hover:text-nila sm:inline-flex ${press}`}
             >
               <ScanSearch size={15} strokeWidth={1.75} aria-hidden />
               <span>Lacak pakaian</span>
             </Link>
             <Link
               href="/smart-care"
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-[13.5px] font-semibold text-ink shadow-card hover:border-nila hover:text-nila ${press}`}
+              className={`hidden min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-[13.5px] font-semibold text-ink shadow-card hover:border-nila hover:text-nila sm:inline-flex ${press}`}
             >
               <Sparkles size={15} strokeWidth={1.75} className="text-nila" aria-hidden />
               <span>Cek bahan</span>
@@ -176,26 +191,9 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
           </div>
         </div>
 
-        {/* Grid utama: showcase info ala rel gantungan IRIS (kiri) + Nota Estimasi hidup (kanan) */}
-        <div className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-10">
+        <div className="grid gap-4 lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-10">
           <div className="flex flex-col gap-5">
-            {/* Ringkasan fakta ringkas di mobile agar nota cepat terlihat */}
-            <ul className="grid gap-2 text-[13.5px] text-ink-2 lg:hidden">
-              {cheapest && (
-                <li className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5">
-                  <Shirt {...icon} className="mt-0.5 shrink-0 text-nila" />
-                  <span className="tabular">
-                    <strong className="font-semibold text-ink">{rupiah(cheapest.price!)}/{cheapest.unit}</strong> · Min. {qtyLabel(cheapest.min_qty, cheapest.unit)} · gratis ≤ {outlet.free_radius_km} km
-                  </span>
-                </li>
-              )}
-              <li className="flex items-start gap-2.5 px-1 text-[13px] text-muted">
-                <ShieldCheck {...icon} className="mt-0.5 shrink-0 text-nila" />
-                <span>Pesanan tetap privat; pelacakan publik tidak menampilkan data pribadi.</span>
-              </li>
-            </ul>
-
-            {/* Stage gantungan ringkasan layanan di desktop — adaptasi visual rail showcase IRIS */}
+            {/* Ringkasan fakta layanan pada layar lebar */}
             {facts.length > 0 && (
               <div className="hidden overflow-hidden rounded-stage border border-line bg-sunken p-7 lg:block">
                 <div className="mb-5 flex items-center justify-between gap-4">
@@ -270,7 +268,24 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
             </div>
 
             {draft ? (
-              <BookingForm draft={draft} whatsapp={outlet.whatsapp_number} onBack={() => setDraft(null)} />
+              <>
+                {careApplied && bookingValues.notes && (
+                  <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-nila-tint px-3 py-2 text-[13px] text-nila">
+                    <span className="font-semibold">Saran bahan ikut dicatat</span>
+                    <button type="button" onClick={() => { setBookingValues((values) => ({ ...values, notes: "" })); setCareApplied(false); }} className="min-h-11 rounded-full px-3 font-semibold underline underline-offset-2">Hapus</button>
+                  </div>
+                )}
+                <BookingForm
+                  draft={draft}
+                  whatsapp={outlet.whatsapp_number}
+                  values={bookingValues}
+                  onValuesChange={(values) => {
+                    if (values.notes !== bookingValues.notes) setCareApplied(false);
+                    setBookingValues(values);
+                  }}
+                  onBack={() => setDraft(null)}
+                />
+              </>
             ) : (
               <>
                 {result.lines.length === 0 && (
@@ -429,7 +444,7 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                 {method === "antar_jemput" && (
                   <p className="flex items-center justify-between gap-3 border-b border-dashed border-line-strong/70 py-3 text-[14px]">
                     <span className="text-ink-2">Ongkir</span>
-                    <span className="tabular font-semibold text-ink">{needKm ? "isi jarak" : feeLabel(result.fee)}</span>
+                    <span className="tabular text-right font-semibold text-ink">{deliveryLabel}</span>
                   </p>
                 )}
 
@@ -445,13 +460,17 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                       {result.hours !== null && !now
                         ? "Menghitung..."
                         : doneText
-                          ? `Bila ${method === "antar_jemput" ? "dijemput" : "diantar"} sekarang, selesai sekitar ${doneText.replace(/ WIB$/, "\u00a0WIB")}`
+                          ? `Perkiraan selesai: ${doneText}`
                           : "Jam selesai dikonfirmasi lewat WA"}
                     </p>
+                    {now && !isWithinWorkHours(now, outlet) && (
+                      <p className="mt-2 text-[12.5px] text-muted">
+                        Order di luar jam setrika mulai dikerjakan pukul {outlet.work_start.replace(":", ".")} WIB.
+                      </p>
+                    )}
                     {result.fee === null && !needKm && (
                       <p className="mt-2 text-[12.5px] text-muted">Total belum termasuk ongkir.</p>
                     )}
-                    <p className="mt-2 text-[12.5px] text-muted">Berat akhir ditimbang saat pakaian diterima.</p>
                   </div>
                 )}
 
@@ -465,38 +484,38 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                       <span>Lanjut booking</span>
                       <ArrowRight size={16} strokeWidth={2} aria-hidden />
                     </button>
-                    {outlet.whatsapp_number && (
-                      <a
-                        href={waLink(outlet.whatsapp_number, message)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[14px] font-semibold text-ink hover:border-ink-2 hover:bg-sunken ${press}`}
-                      >
-                        Kirim nota lewat WA
-                      </a>
-                    )}
                   </div>
-                ) : result.total !== null && !needKm && outlet.whatsapp_number ? (
-                  <a
-                    href={waLink(outlet.whatsapp_number, message)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`mt-5 flex min-h-12 items-center justify-center rounded-full bg-nila px-5 text-[14.5px] font-semibold text-surface hover:bg-nila-hover ${press}`}
-                  >
-                    Kirim nota lewat WA
-                  </a>
                 ) : (
                   <p className="mt-4 rounded-xl bg-sunken px-3.5 py-2.5 text-center text-[13px] text-muted">
                     {needKm ? "Isi perkiraan jarak dulu" : outlet.whatsapp_number ? "Lengkapi nota untuk melanjutkan" : "Pemesanan belum aktif, menunggu nomor WA"}
                   </p>
                 )}
+                {result.total !== null && !needKm && outlet.whatsapp_number && (
+                  <a
+                    href={waLink(outlet.whatsapp_number, message)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-2.5 flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[14px] font-semibold text-ink hover:border-ink-2 hover:bg-sunken ${press}`}
+                  >
+                    Tanya / kirim estimasi WA
+                  </a>
+                )}
+                <section aria-labelledby="cara-hitung" className="mt-5 border-t border-line pt-4">
+                  <h3 id="cara-hitung" className="font-display text-base font-bold text-ink">Cara Wiru menghitung</h3>
+                  <ul className="mt-2 grid gap-1.5 text-[12.5px] leading-snug text-ink-2">
+                    <li>Total perkiraan dihitung ulang di server saat booking.</li>
+                    <li>Berat akhir ditimbang saat pakaian diterima.</li>
+                    <li>Ongkir gratis sampai 10 km; selebihnya Rp1.000 per km lebih, tidak dikali berat.</li>
+                    <li>Kode lacak hanya menampilkan tahap, tanpa nama, nomor WA, atau alamat.</li>
+                  </ul>
+                </section>
               </>
             )}
           </div>
         </div>
       </section>
 
-      {/* Daftar tarif — adaptasi struktur katalog 2 kolom + sidebar kiri ala IRIS /merchandise */}
+      {/* Daftar tarif: baris layanan dapat dibandingkan langsung. */}
       <section id="layanan" className="scroll-mt-20 border-t border-line bg-surface py-14 md:py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col gap-3 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -508,9 +527,11 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                 Bandingkan layanan berdasarkan satuan, minimum order, dan perkiraan waktu pengerjaan.
               </p>
             </div>
-            <p className="tabular text-[13.5px] text-muted">
-              <strong className="font-bold text-ink">{filteredServices.length}</strong> layanan
-            </p>
+            {services.length > 1 && (
+              <p className="tabular text-[13.5px] text-muted">
+                <strong className="font-bold text-ink">{filteredServices.length}</strong> layanan
+              </p>
+            )}
           </div>
 
           {/* Filter pill mobile / tablet */}
@@ -546,9 +567,8 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
             </div>
           )}
 
-          <div className="xl:grid xl:grid-cols-[260px_1fr] xl:gap-10">
-            {/* Sidebar editorial kiri ala IRIS */}
-            <aside className="hidden space-y-7 xl:block">
+          <div className={activeCategories.length > 1 ? "xl:grid xl:grid-cols-[260px_1fr] xl:gap-10" : "min-w-0"}>
+            {activeCategories.length > 1 && <aside className="hidden space-y-7 xl:block">
               <div>
                 <h3 className="mb-3 text-[12px] font-semibold text-muted">Kategori</h3>
                 <ul className="space-y-0.5 text-[13.5px]">
@@ -589,47 +609,24 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                 <h3 className="mb-3 text-[12px] font-semibold text-muted">Layanan cepat</h3>
                 <ul className="space-y-0.5 text-[13.5px] text-ink-2">
                   <li>
-                    <button type="button" onClick={focusNota} className="flex min-h-9 w-full items-center rounded-lg px-2.5 text-left hover:bg-sunken hover:text-ink">
+                    <button type="button" onClick={focusNota} className="flex min-h-11 w-full items-center rounded-lg px-2.5 text-left hover:bg-sunken hover:text-ink">
                       Kalkulator nota
                     </button>
                   </li>
                   <li>
-                    <Link href="/smart-care" className="flex min-h-9 items-center rounded-lg px-2.5 hover:bg-sunken hover:text-ink">
+                    <Link href="/smart-care" className="flex min-h-11 items-center rounded-lg px-2.5 hover:bg-sunken hover:text-ink">
                       Cek bahan pakaian
                     </Link>
                   </li>
                   <li>
-                    <Link href="/tracking" className="flex min-h-9 items-center rounded-lg px-2.5 hover:bg-sunken hover:text-ink">
+                    <Link href="/tracking" className="flex min-h-11 items-center rounded-lg px-2.5 hover:bg-sunken hover:text-ink">
                       Lacak kode booking
                     </Link>
                   </li>
                 </ul>
               </div>
 
-              <div className="border-t border-line pt-6">
-                <h3 className="mb-3 text-[12px] font-semibold text-muted">Pengiriman & jadwal</h3>
-                <dl className="space-y-2.5 text-[13px]">
-                  <div className="flex items-start justify-between gap-3">
-                    <dt className="text-muted">Area</dt>
-                    <dd className="text-right font-medium text-ink">{outlet.service_area ?? "Konfirmasi WA"}</dd>
-                  </div>
-                  <div className="flex items-start justify-between gap-3">
-                    <dt className="text-muted">Gratis ongkir</dt>
-                    <dd className="tabular text-right font-medium text-ink">≤ {outlet.free_radius_km} km</dd>
-                  </div>
-                  <div className="flex items-start justify-between gap-3">
-                    <dt className="text-muted">Jam setrika</dt>
-                    <dd className="tabular text-right font-medium text-ink">{outlet.work_start.replace(":", ".")}–{outlet.work_end.replace(":", ".")}</dd>
-                  </div>
-                  {outlet.address && (
-                    <div className="flex items-start justify-between gap-3">
-                      <dt className="text-muted">Lokasi</dt>
-                      <dd className="text-right font-medium text-ink">{outlet.address}</dd>
-                    </div>
-                  )}
-                </dl>
-              </div>
-            </aside>
+            </aside>}
 
             {/* Daftar harga terstruktur — mudah dibandingkan, bukan deretan kartu kembar */}
             <div className="min-w-0">
@@ -669,8 +666,7 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                             {s.price !== null && (
                               <button
                                 type="button"
-                                disabled={inNota}
-                                onClick={() => set(s.slug, first(s))}
+                                onClick={() => inNota ? focusNota() : set(s.slug, first(s))}
                                 className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-semibold ${press} ${
                                   inNota
                                     ? "border border-st-siap/30 bg-st-siap-bg text-st-siap"
@@ -680,7 +676,7 @@ export function Kalkulator({ outlet, services, booking }: { outlet: Outlet; serv
                                 {inNota ? (
                                   <>
                                     <Check size={14} strokeWidth={2.25} aria-hidden />
-                                    <span>Di nota</span>
+                                    <span>Lihat di nota</span>
                                   </>
                                 ) : (
                                   <>

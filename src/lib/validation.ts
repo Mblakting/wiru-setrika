@@ -32,6 +32,13 @@ export const fieldErrors = (e: z.ZodError) => Object.fromEntries(e.issues.map((i
 
 /** Pelacakan publik hanya menerima satu kode pendek; respons invalid tidak membedakan kode yang ada/tidak. */
 export const trackSchema = z.object({ code: z.string().trim().max(16) }).strict();
+/** Normalize the text users paste from a booking link without widening the API payload. */
+export function normalizeTrackingInput(raw: string): string {
+  const hash = raw.lastIndexOf("#");
+  const candidate = (hash >= 0 ? raw.slice(hash + 1) : raw).split("?", 1)[0];
+  return candidate.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
 export function parseTrackCode(input: unknown): string | null {
   const parsed = trackSchema.safeParse(input);
   if (!parsed.success) return null;

@@ -1,17 +1,25 @@
-# Catatan dari pemilik
+# Catatan dari pemilik usaha
 
-Dicatat 26 Des 2026 dari jawaban yang disampaikan Lead. Penjawab dan hubungan pemilik dengan tim: [isi].
+Fakta usaha pada catatan ini diperbarui berdasarkan konfirmasi pemilik yang disampaikan tim pada 29 Desember 2026. Nama lengkap pemilik, tanggal pasti percakapan, dan hubungan pemilik dengan tim belum dicatat di sini; lengkapi tiga hal itu secara langsung oleh tim sebelum pengumpulan.
 
-| Pertanyaan | Jawaban apa adanya |
+| Pertanyaan | Jawaban yang dikonfirmasi |
 |---|---|
-| Nama usaha | Belum punya nama, minta dicarikan yang modern dan filosofis |
-| Rp4.000/kg mencakup apa | Hanya jasa gosok (setrika) |
-| Layanan lain | Belum ada |
-| Area antar | Seluruh Klaten |
-| Lokasi dan nomor publik | Kecamatan Ngawen, Klaten. +62 815-5369-0671 |
+| Nama usaha | Wiru Setrika |
+| Jenis layanan | Jasa setrika saja, tanpa layanan cuci |
+| Tarif dan minimum | Rp4.000/kg, minimum 3 kg |
+| Pembulatan berat | Setiap 0,1 kg |
+| Perkiraan waktu | Sekitar 3 jam per kg |
+| Penerimaan order dan jam setrika | Order diterima 24 jam; proses setrika pukul 07.00–19.00 WIB. Order di luar jam proses mulai dikerjakan pukul 07.00 berikutnya. |
+| Antar-jemput | Gratis sampai 10 km dari Desa Senden, Kecamatan Ngawen, Klaten; lebih dari 10 km tambah Rp1.000 per km lebih, tidak dikali berat. |
+| Alamat | Desa Senden, Kecamatan Ngawen, Klaten |
+| Peta | https://maps.app.goo.gl/YB934uCqvpeH8Uwm7 |
+| WhatsApp | +62 815-5369-0671 |
+| Status data di Supabase produksi | Tim menyampaikan bahwa `outlet_settings` dan `services` telah ditandai `verified` pada 29 Desember 2026. Agent belum memeriksa database produksi secara langsung. |
 
-Tambahan 26 Des (disampaikan Lead): antar-jemput "gratis ongkir"; "terima order 24 jam", diproses bila masuk antara 07.00 dan 19.00. Aturan 3 kg, 3 jam/kg, dan batas 10 km berasal dari brief Tahap 2 yang dikirim Lead; konfirmasi ke pemilik: [isi].
+Hal yang belum dikonfirmasi atau didokumentasikan: pertanyaan pelanggan tersering dan cara pemilik mencatat pesanan.
 
-27 Des: Lead memilih Rp1.000 per km di atas 10 km. Konfirmasi pemilik: [isi].
+## Catatan pengisian tim sebelum submit
 
-Belum ditanyakan: pertanyaan pelanggan tersering, cara mencatat pesanan.
+- Nama lengkap pemilik: [Lengkapi oleh tim]
+- Tanggal pasti chat konfirmasi: [Lengkapi oleh tim]
+- Hubungan pemilik dengan tim: [Lengkapi oleh tim]

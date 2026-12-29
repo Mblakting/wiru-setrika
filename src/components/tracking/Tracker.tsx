@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Loader2, MessageCircle, Search, Shirt, Truck } from "lucide-react";
 import { qtyLabel, waktu } from "@/lib/format";
 import { waLink } from "@/lib/wa";
+import { normalizeTrackingInput, parseTrackCode } from "@/lib/validation";
 import { Jemuran, TaliJemuran, type TrackStatus } from "./TaliJemuran";
 
 type Result = {
@@ -20,10 +21,11 @@ export function Tracker({ whatsapp, brand }: { whatsapp: string | null; brand: s
   const [busy, setBusy] = useState(false);
 
   const look = useCallback(async (raw: string) => {
-    const clean = raw.toUpperCase().replace(/[\s-]/g, "");
+    const clean = normalizeTrackingInput(raw);
     setError("");
     setResult(null);
-    if (clean.length !== 8) return setError("Kode terdiri dari 8 karakter.");
+    setCode(clean);
+    if (!parseTrackCode({ code: clean })) return setError("Kode tidak dikenali. Periksa lagi 8 karakternya.");
     setBusy(true);
     try {
       const res = await fetch("/api/track", {
@@ -93,7 +95,10 @@ export function Tracker({ whatsapp, brand }: { whatsapp: string | null; brand: s
               id="kode"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              maxLength={11}
+              onPaste={(event) => {
+                event.preventDefault();
+                setCode(normalizeTrackingInput(event.clipboardData.getData("text")));
+              }}
               placeholder="Contoh: ABCD EFGH"
               autoCapitalize="characters"
               autoComplete="off"

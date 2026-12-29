@@ -121,7 +121,7 @@ export function InfoSections({ outlet }: { outlet: Outlet }) {
 export function Footer({ outlet }: { outlet: Outlet }) {
   return (
     <footer className="relative mt-10 bg-surface">
-      {/* Transisi gelombang halus di tepi atas footer, terinspirasi struktur footer IRIS */}
+      {/* Garis lipatan bersudut mengikat footer dengan motif nota dan lurik. */}
       <div aria-hidden="true" className="relative -mt-10 h-10 w-full overflow-hidden sm:-mt-12 sm:h-12 md:-mt-14 md:h-14">
         <svg
           viewBox="0 0 1440 72"
@@ -129,18 +129,18 @@ export function Footer({ outlet }: { outlet: Outlet }) {
           className="block size-full"
         >
           <path
-            d="M0,44 C240,14 480,62 720,38 C960,14 1200,56 1440,28 L1440,72 L0,72 Z"
+            d="M0,42 L360,28 L720,42 L1080,28 L1440,42 L1440,72 L0,72 Z"
             fill="#E5EDF6"
           />
           <path
-            d="M0,42 C240,12 480,60 720,36 C960,12 1200,54 1440,26"
+            d="M0,40 L360,26 L720,40 L1080,26 L1440,40"
             fill="none"
             stroke="#1F4E86"
             strokeWidth="2.5"
             strokeOpacity="0.65"
           />
           <path
-            d="M0,54 C280,28 540,66 840,46 C1120,28 1300,56 1440,44 L1440,72 L0,72 Z"
+            d="M0,54 L360,42 L720,54 L1080,42 L1440,54 L1440,72 L0,72 Z"
             fill="#FFFFFF"
           />
         </svg>
@@ -161,21 +161,21 @@ export function Footer({ outlet }: { outlet: Outlet }) {
         <div>
           <h2 className="border-b border-line pb-2 text-[13px] font-bold text-nila">Layanan</h2>
           <ul className="mt-3 grid gap-1 text-[14px] text-ink-2">
-            <li><Link href="/#nota" className="inline-flex min-h-10 items-center transition-colors hover:text-nila">Nota estimasi</Link></li>
-            <li><Link href="/#layanan" className="inline-flex min-h-10 items-center transition-colors hover:text-nila">Daftar tarif</Link></li>
-            <li><Link href="/smart-care" className="inline-flex min-h-10 items-center transition-colors hover:text-nila">Cek sebelum setrika</Link></li>
-            <li><Link href="/tracking" className="inline-flex min-h-10 items-center transition-colors hover:text-nila">Lacak pakaian</Link></li>
+            <li><Link href="/#nota" className="inline-flex min-h-11 items-center transition-colors hover:text-nila">Nota estimasi</Link></li>
+            <li><Link href="/#layanan" className="inline-flex min-h-11 items-center transition-colors hover:text-nila">Daftar tarif</Link></li>
+            <li><Link href="/smart-care" className="inline-flex min-h-11 items-center transition-colors hover:text-nila">Cek sebelum setrika</Link></li>
+            <li><Link href="/tracking" className="inline-flex min-h-11 items-center transition-colors hover:text-nila">Lacak pakaian</Link></li>
           </ul>
         </div>
 
         <div>
           <h2 className="border-b border-line pb-2 text-[13px] font-bold text-nila">Informasi</h2>
           <ul className="mt-3 grid gap-1 text-[14px] text-ink-2">
-            <li><Link href="/#info" className="inline-flex min-h-10 items-center transition-colors hover:text-nila">Area dan jam kerja</Link></li>
+            <li><Link href="/#info" className="inline-flex min-h-11 items-center transition-colors hover:text-nila">Area dan jam kerja</Link></li>
             {outlet.faqs.length > 0 && (
-              <li><Link href="/#faq" className="inline-flex min-h-10 items-center transition-colors hover:text-nila">Sering ditanyakan</Link></li>
+              <li><Link href="/#faq" className="inline-flex min-h-11 items-center transition-colors hover:text-nila">Sering ditanyakan</Link></li>
             )}
-            <li><Link href="/mitra" prefetch={false} className="inline-flex min-h-10 items-center transition-colors hover:text-nila">Panel mitra</Link></li>
+            <li><Link href="/mitra" prefetch={false} className="inline-flex min-h-11 items-center transition-colors hover:text-nila">Panel mitra</Link></li>
           </ul>
         </div>
 

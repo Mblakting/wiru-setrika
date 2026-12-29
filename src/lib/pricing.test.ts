@@ -31,6 +31,12 @@ test("rumus per km: 12 km = Rp2.000", () => {
   expect(farRateText(rules)).toBe("ongkirnya dikonfirmasi lewat WA");
 });
 
+test("ongkir melewati 10 km dibulatkan per km lebih", () => {
+  expect(deliveryFee({ ...rules, delivery_rate_per_kg: false }, "antar_jemput", 10, 3)).toBe(0);
+  expect(deliveryFee({ ...rules, delivery_rate_per_kg: false }, "antar_jemput", 10.1, 3)).toBe(1000);
+  expect(deliveryFee({ ...rules, delivery_rate_per_kg: false }, "antar_jemput", 11, 3)).toBe(1000);
+});
+
 test("rumus per kg tidak pernah gratis di luar radius untuk pesanan satuan", () => {
   expect(deliveryFee({ ...rules, delivery_rate_per_kg: true }, "antar_jemput", 12, 0)).toBe(2000);
 });
