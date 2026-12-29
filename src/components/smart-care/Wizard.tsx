@@ -165,7 +165,7 @@ export function Wizard({
     if (step === 3 && result?.hours != null) {
       const now = new Date();
       const done = doneAt(now, result.hours, work);
-      setFinish(done ? estimateTimeLabel(now, done) : null);
+      setFinish(done ? estimateTimeLabel(now, done).replace(/^Kira-kira\s+/i, "") : null);
     }
     setStep(step + 1);
   };

@@ -6,11 +6,11 @@ const siteUrl = publicSiteUrl();
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: siteUrl } : {}),
   title: { default: "Wiru Setrika", template: "%s | Wiru Setrika" },
-  description: "Jasa setrika kiloan di Ngawen, Klaten. Hitung perkiraan biaya lalu kirim nota lewat WA.",
+  description: "Jasa setrika saja tanpa cuci di Desa Senden, Ngawen, Klaten. Hitung perkiraan biaya sebelum antar.",
   icons: { icon: "/icon.svg" },
   openGraph: {
     title: "Wiru Setrika",
-    description: "Jasa setrika kiloan di Ngawen, Klaten. Hitung perkiraan biaya sebelum antar.",
+    description: "Jasa setrika saja tanpa cuci di Desa Senden, Ngawen, Klaten. Hitung perkiraan biaya sebelum antar.",
     locale: "id_ID",
     type: "website",
   },

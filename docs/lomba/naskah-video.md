@@ -1,22 +1,21 @@
 # Storyboard dan naskah video VibeIT
 
-Target durasi: **4 menit** (rentang 3–5 menit). Rekam alur pada versi yang benar-benar tersedia di preview atau lingkungan lokal yang aman. Jangan membuat booking uji di produksi. Gunakan fixture yang jelas sebagai data demo, sensor data sensitif, dan cocokkan identitas tim dengan formulir resmi sebelum rekaman.
+Target durasi: **4 menit** (3–5 menit). Pembuka menampilkan logo resmi UII dan sekolah. Verifikasi nama tim sesuai formulir sebelum merekam. Bagian kalkulator umum dapat diambil dari produksi; booking dan panel mitra menggunakan fixture lokal yang aman, bukan transaksi uji di produksi.
 
 | Waktu | Visual | Narasi |
 |---|---|---|
-| 00:00–00:20 | Logo UII dan SMK Negeri 2 Klaten, nama tim dan anggota sesuai formulir. Tampilkan judul Wiru Setrika. | “Kami tim [nama tim resmi] dari SMK Negeri 2 Klaten. Ini Wiru Setrika, cara sederhana untuk melihat perkiraan biaya jasa setrika sebelum mengirim pakaian.” |
-| 00:20–00:45 | Beranda: alamat Desa Senden, layanan setrika tanpa cuci, dan nota. | “Warga dapat melihat sejak awal bahwa layanan ini khusus setrika. Nota memperlihatkan biaya dan perkiraan waktu sebelum pelanggan melanjutkan pesanan.” |
-| 00:45–01:15 | Smart Care: pilih katun dan kondisi sablon, masukkan berat, pilih “Pakai di nota”; buka nota dengan catatan bahan. | “Kalau ragu dengan bahan, Smart Care memberi panduan dari aturan perawatan. Untuk pilihan yang sesuai, berat dan catatan singkatnya bisa diteruskan ke nota. Saran ini bukan diagnosis; label pakaian tetap menjadi acuan.” |
-| 01:15–01:55 | Nota: tunjukkan 10 km gratis lalu 10,1 km dan biaya tambahan; perlihatkan total, berat, dan estimasi selesai. | “Perhitungannya terbuka: antar-jemput sampai sepuluh kilometer gratis. Lebihnya dikenai seribu rupiah per kilometer lebih, tanpa dikali berat. Server menghitung ulang nilai saat booking dan berat akhir ditimbang saat pakaian diterima.” |
-| 01:55–02:25 | Isi booking dengan fixture, tampilkan kode dan pesan WhatsApp yang berisi tautan tracking. | “Setelah data contoh dikirim ke layanan uji, booking memberi kode dan ringkasan WhatsApp. Tautan pelacakan memakai kode setelah tanda pagar, sehingga kode diproses di browser.” |
-| 02:25–03:00 | Panel mitra pada fixture: ubah satu tahap lalu buka pesan WhatsApp kontekstual. | “Di panel mitra, staf mengubah status satu tahap. Pesan WhatsApp menyesuaikan tahap dan metode pengambilan supaya pelanggan mendapat kabar yang jelas.” |
-| 03:00–03:35 | Buka `/tracking#KODE` dengan fixture; tampilkan tahap dan timeline tanpa identitas pelanggan. | “Pelanggan dapat memeriksa tahap dengan kode. Halaman publik tidak menampilkan nama, nomor WhatsApp, alamat, atau catatan.” |
-| 03:35–04:00 | Potongan diff dan output tes lokal terbaru, lalu kembali ke identitas tim. | “Kami memakai AI untuk membantu implementasi dan audit, lalu meninjau temuannya bersama manusia. Kami menyampaikan hasil lokal sebagai hasil lokal dan hanya menyebut hasil produksi setelah benar-benar diuji. Terima kasih.” |
+| 00:00–00:20 | Logo UII dan SMK Negeri 2 Klaten, lalu judul Wiru Setrika. | “Kami tim Rafa Jaya dari SMK Negeri 2 Klaten: Rahmad Tegar Yurianto dan Raffa Agung Nugroho. Sebelum mengantar setrikaan, orang ingin tahu satu hal: habis berapa, dan kapan selesai? Wiru Setrika menjawabnya lewat satu nota.” |
+| 00:20–00:45 | Beranda produksi, alamat Desa Senden, status jam, tarif. | “Wiru Setrika melayani jasa setrika saja, tanpa cuci. Nota dimulai dari tarif dan aturan layanan yang dikonfirmasi tim bersama pemilik usaha.” |
+| 00:45–01:15 | Smart Care pilih katun dan kondisi sablon, masukkan berat, tekan “Pakai di nota”. | “Cek bahan memberi saran dari aturan perawatan. Untuk pilihan ini, berat dan catatan bakunya ikut masuk ke nota. Bahan sensitif diarahkan untuk ditanyakan kepada pemilik.” |
+| 01:15–01:55 | Kalkulator 3,3 kg; bandingkan 10 km dengan 10,1 km; tampilkan subtotal, ongkir, total, estimasi. | “Nota menunjukkan rincian sebelum booking. Gratis sampai sepuluh kilometer; lebihnya seribu rupiah per kilometer lebih, tanpa dikali berat. Nilai booking dihitung ulang di server dan berat akhir ditimbang saat diterima.” |
+| 01:55–02:25 | Fixture lokal: simpan booking, tampilkan kode dan pesan nota WhatsApp dengan link tracking. | “Pada fixture lokal, pesanan menghasilkan kode dan ringkasan WhatsApp yang memuat tautan pelacakan. Kode ada setelah tanda pagar, sehingga halaman publik tidak mengirim data pribadi pelanggan.” |
+| 02:25–03:00 | Fixture lokal `/mitra`, majukan status, buka pesan WhatsApp kontekstual. | “Panel staf mengubah status satu tahap. Pesan WhatsApp menyesuaikan status dan cara pengambilan agar kabar yang diterima pelanggan jelas.” |
+| 03:00–03:35 | Tracking `#KODE`, tunjukkan timeline tanpa identitas pelanggan. | “Pelanggan memantau tahap dengan kode. Nama, nomor WhatsApp, alamat, dan catatan tidak ditampilkan di tracking publik.” |
+| 03:35–04:00 | Diff review, hasil test, catatan RLS/cron yang dilaporkan tim, lalu kembali ke identitas tim. | “AI membantu kami membangun dan mengaudit. Kami yang mewawancarai pemilik usaha, menetapkan aturan layanan, meninjau hasil, dan memutuskan apa yang masuk. Hasilnya: 33 tes lulus, data pelanggan dikunci RLS, dan penghapusan otomatis terjadwal sudah berjalan. Terima kasih.” |
 
-## Pemeriksaan sebelum render
+## Catatan verifikasi
 
-- Gunakan URL preview atau lingkungan yang memang berisi fixture; jangan kirim booking uji ke produksi.
-- Cek ulang apakah panel mitra dan tracking dalam video berasal dari data demo yang aman.
-- Tampilkan hanya output tes terbaru yang benar-benar lulus. Jangan tampilkan skor Lighthouse sebelum diukur.
-- Pastikan nama tim, anggota, logo, dan izin aset cocok dengan ketentuan panitia.
-- Periksa durasi akhir 3–5 menit, status YouTube Public/Unlisted, dan akses URL melalui mode incognito.
+- Tim melaporkan pengecekan produksi pada 29 Desember 2026: 9/9 rute publik HTTP 200, health `{"ok":true}`, RLS teruji, dan cron aktif dengan run `succeeded`.
+- Unit test 33/33 dan build lokal lulus. Jika menyebut angka, tampilkan output terbaru yang benar-benar diperoleh.
+- Jangan tampilkan nama pemilik sebelum izin publikasinya dikonfirmasi. Jangan buat booking uji di produksi.
+- Video YouTube final: [Lengkapi oleh tim: URL YouTube final].

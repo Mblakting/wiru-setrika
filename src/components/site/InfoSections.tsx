@@ -64,7 +64,7 @@ export function InfoSections({ outlet }: { outlet: Outlet }) {
               </p>
               {outlet.address && <p className="mt-1 text-[14px] text-ink-2">{outlet.address}</p>}
               {mapsHref && (
-                <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
+                <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center text-nila underline underline-offset-4">
                   Buka di Google Maps
                 </a>
               )}

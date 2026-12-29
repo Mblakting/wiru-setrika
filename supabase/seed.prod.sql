@@ -1,4 +1,4 @@
--- Data layanan yang dikonfirmasi pemilik dan disampaikan tim pada 29 Desember 2026.
+-- Data usaha hasil wawancara 18 Desember 2026; tim melaporkan status produksi verified pada 29 Desember 2026.
 -- Jalankan setelah 0001 dan 0002. Aman dijalankan ulang.
 insert into public.outlet_settings
   (id, brand_name, tagline, address, service_area, maps_url, whatsapp_number, opening_hours, faqs,
