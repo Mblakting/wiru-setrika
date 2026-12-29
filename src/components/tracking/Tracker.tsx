@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Loader2, MessageCircle, Search, Shirt, Truck } from "lucide-react";
+import { AlertCircle, Loader2, MessageCircle, Search, Share2, Shirt, Truck } from "lucide-react";
 import { qtyLabel, waktu } from "@/lib/format";
 import { waLink } from "@/lib/wa";
 import { normalizeTrackingInput, parseTrackCode } from "@/lib/validation";
@@ -19,11 +19,14 @@ export function Tracker({ whatsapp, brand }: { whatsapp: string | null; brand: s
   const [result, setResult] = useState<(Result & { code: string }) | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<"" | "shared" | "copied" | "error" | "cancelled">("");
+  const [shareLink, setShareLink] = useState("");
 
   const look = useCallback(async (raw: string) => {
     const clean = normalizeTrackingInput(raw);
     setError("");
     setResult(null);
+    setShareFeedback("");
     setCode(clean);
     if (!parseTrackCode({ code: clean })) return setError("Kode tidak dikenali. Periksa lagi 8 karakternya.");
     setBusy(true);
@@ -48,6 +51,33 @@ export function Tracker({ whatsapp, brand }: { whatsapp: string | null; brand: s
       setBusy(false);
     }
   }, []);
+
+  const shareResult = async () => {
+    if (!result) return;
+    const url = new URL(`/tracking#${encodeURIComponent(result.code)}`, window.location.origin).toString();
+    setShareLink(url);
+    const shareData = { title: "Status pesanan Wiru Setrika", text: "Lihat status pesanan setrika saya.", url };
+    setShareFeedback("");
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        setShareFeedback("shared");
+        return;
+      } catch (reason) {
+        if (reason instanceof DOMException && reason.name === "AbortError") {
+          setShareFeedback("cancelled");
+          return;
+        }
+      }
+    }
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard tidak tersedia");
+      await navigator.clipboard.writeText(url);
+      setShareFeedback("copied");
+    } catch {
+      setShareFeedback("error");
+    }
+  };
 
   useEffect(() => {
     // kode dibaca dari bagian setelah # agar tidak terkirim ke server
@@ -177,6 +207,21 @@ export function Tracker({ whatsapp, brand }: { whatsapp: string | null; brand: s
               status={result.status}
               times={Object.fromEntries(result.timeline.map((t) => [t.status, t.at]))}
             />
+          </div>
+        )}
+
+        {result && (
+          <div className="mt-4">
+            <button type="button" onClick={shareResult} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[13.5px] font-semibold text-ink transition-colors hover:border-ink-2 hover:bg-sunken">
+              <Share2 size={16} strokeWidth={1.75} aria-hidden />
+              <span>Bagikan hasil tracking</span>
+            </button>
+            {shareFeedback && (
+              <div role="status" aria-live="polite" className={`mt-2 text-[13px] ${shareFeedback === "error" ? "text-danger" : "text-ink-2"}`}>
+                <p>{shareFeedback === "shared" ? "Menu berbagi berhasil dibuka." : shareFeedback === "copied" ? "Tautan tracking tersalin." : shareFeedback === "cancelled" ? "Berbagi dibatalkan." : "Tidak dapat membagikan otomatis. Salin tautan ini:"}</p>
+                {shareFeedback === "error" && <code className="mt-1 block break-all rounded bg-sunken p-2 text-ink">{shareLink}</code>}
+              </div>
+            )}
           </div>
         )}
       </div>

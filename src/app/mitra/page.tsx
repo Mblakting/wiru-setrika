@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { kmLabel, qtyLabel, rupiah, waktu } from "@/lib/format";
+import { pickupState } from "@/lib/pickup";
 import { requireStaff } from "@/lib/supabase/server";
 import { flow, statusLabel, type Status } from "@/lib/timeline";
 import { statusUpdateMessage, waLink } from "@/lib/wa";
@@ -63,6 +64,7 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
   query = filter ? query.eq("status", filter) : query.not("status", "in", "(selesai,dibatalkan)");
   const { data, error } = await query;
   const rows = (data ?? []) as Row[];
+  const renderedAt = new Date();
 
   return (
     <div className="min-h-screen bg-bg">
@@ -148,6 +150,8 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
             const prev = i > 0 ? flow[i - 1] : undefined;
             const meta = statusMeta[r.status];
             const BadgeIcon = meta.Icon;
+            const pickup = pickupState(r.pickup_at, renderedAt);
+            const pickupUrgency = r.status === "selesai" || r.status === "dibatalkan" ? null : pickup.urgency;
             return (
               <li
                 key={r.id}
@@ -176,12 +180,17 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
                     Estimasi selesai {waktu(new Date(r.estimated_done))}
                   </p>
                   {r.delivery_method === "antar_jemput" && (
-                    <p className="tabular flex items-start gap-1.5 text-[13px] text-ink-2">
+                    <p className="tabular flex flex-wrap items-start gap-1.5 text-[13px] text-ink-2">
                       <Truck size={14} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0 text-nila" />
                       <span>
-                        Jemput {r.pickup_at && waktu(new Date(r.pickup_at))}, {r.pickup_address}{r.estimated_distance_km !== null ? `, sekitar ${kmLabel(r.estimated_distance_km)}` : ""}, ongkir{" "}
+                        Jemput {pickup.date ? waktu(pickup.date) : "jadwal belum tersedia"}, {r.pickup_address ?? "alamat belum tersedia"}{r.estimated_distance_km !== null ? `, sekitar ${kmLabel(r.estimated_distance_km)}` : ""}, ongkir{" "}
                         {r.delivery_fee === null ? "belum dikonfirmasi" : rupiah(r.delivery_fee)}
                       </span>
+                      {pickupUrgency && (
+                        <span className={`inline-flex min-h-6 shrink-0 items-center rounded-full px-2.5 text-[11.5px] font-semibold ${pickupUrgency === "overdue" ? "bg-danger-soft text-danger" : "bg-nila-tint text-nila"}`}>
+                          {pickupUrgency === "overdue" ? "Terlewat" : "Jemputan hari ini"}
+                        </span>
+                      )}
                     </p>
                   )}
                   {r.notes && (

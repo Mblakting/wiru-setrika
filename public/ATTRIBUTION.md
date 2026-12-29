@@ -1,6 +1,6 @@
 # Atribusi aset dan dependensi langsung
 
-Tidak ada foto, ilustrasi raster, musik, atau aset web pihak ketiga di folder `public/`. `icon.svg` dibuat khusus untuk proyek ini.
+Tidak ada foto, ilustrasi raster, musik, atau aset web pihak ketiga di folder `public/`. `icon.svg` dan `src/app/favicon.ico` dibuat khusus untuk proyek ini.
 
 | Aset / paket langsung | Penggunaan | Lisensi yang dinyatakan upstream |
 |---|---|---|

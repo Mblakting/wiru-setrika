@@ -1,52 +1,85 @@
-# Tim Rafa Jaya — Wiru Setrika
+# Wiru Setrika
 
-**VibeIT 2026 · SMK Negeri 2 Klaten**
+Landing page dan sistem operasional digital untuk usaha setrika di Desa Senden, Ngawen, Klaten. Pelanggan dapat melihat tarif, menyusun nota, membuat booking, lalu memantau status pakaian dengan kode.
 
-**Tahu biaya setrika sebelum antar.** Wiru Setrika membantu warga Desa Senden, Kecamatan Ngawen, Klaten memperkirakan biaya jasa setrika saja—tanpa cuci—sebelum mengirim pakaian.
+**Demo:** [wiru-setrika.vercel.app](https://wiru-setrika.vercel.app)
 
-- Demo: [https://wiru-setrika.vercel.app/](https://wiru-setrika.vercel.app/)
-- Repositori: [Mblakting/wiru-setrika](https://github.com/Mblakting/wiru-setrika)
-- Video YouTube: [Lengkapi oleh tim: URL YouTube final]
-- Screenshot: [Lengkapi oleh tim: 1 — Nota 1366px, antar-jemput 12 km, 3,3 kg]; [2 — Smart Care dan tracking]; [3 — Panel Mitra fixture, tanpa PII]. File PNG belum ada; jangan menautkan image sebelum ditambahkan.
+**Stack:** Next.js App Router, React, TypeScript, Tailwind CSS, Supabase, Zod, Vitest.
 
-## Tiga hal yang membedakan
+## Latar belakang dan solusi
 
-1. **Nota sebelum antar:** pelanggan melihat rincian dan estimasi; server menghitung ulang total booking.
-2. **Smart Care ke nota:** panduan berbasis aturan lokal, bukan model AI; bahan sensitif diarahkan bertanya ke pemilik.
-3. **Tracking `#KODE`:** status dapat dilihat tanpa nama, nomor WhatsApp, alamat, atau catatan pelanggan.
+Pelanggan usaha setrika sering perlu bertanya satu per satu tentang tarif, biaya jemput, dan status pakaian. Rekap pesanan melalui percakapan juga menyita waktu pemilik. Wiru Setrika menampilkan aturan layanan dan estimasi di muka, mengumpulkan detail booking melalui form, serta memberi kode untuk melihat status tanpa membocorkan data kontak pelanggan.
 
-## Bukti produksi, keamanan, dan otomasi — 29 Desember 2026
+Informasi tarif dan operasional di aplikasi bersumber dari data outlet. Panduan Smart Care memakai aturan perawatan yang ditulis di aplikasi; fitur ini bukan diagnosis otomatis.
 
-Ringkasan berikut berasal dari pengecekan yang **dilaporkan tim**. Codex tidak mengulang request ke produksi dalam patch ini.
+## Fitur yang tersedia
 
-- 9/9 rute publik mengembalikan HTTP 200; `/api/health` memberi `{"ok":true}`: `/`, `/tracking`, `/smart-care`, `/mitra/login`, `/api/health`, `/icon.svg`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`.
-- Header yang dicek tim: CSP, Permissions-Policy, Referrer-Policy `same-origin`, Strict-Transport-Security, X-Content-Type-Options `nosniff`, dan X-Frame-Options `DENY`.
-- Tim menguji RLS dengan publishable key: `bookings`, `booking_status_logs`, `rate_limits` memberi 401; `outlet_settings` memberi 200.
-- Tim melaporkan job `hapus-booking-lama` (`0 2 * * *` UTC / 09.00 WIB) dan `hapus-rate-limit` (`0 * * * *`) active dan run `succeeded`. Detail command: [Lengkapi oleh tim: salin `cron.job.command` tanpa secret].
-- **Lighthouse Mobile produksi:** [Lengkapi oleh tim setelah diukur di Chrome Incognito]. Jangan memakai skor lokal sebagai skor produksi.
-- Uji lokal yang tercatat: lint, typecheck, build lulus; **33/33 tes Vitest pada 7 file** lulus. Tim melaporkan axe 0 pelanggaran pada 5 rute lokal dengan Supabase tiruan; audit axe belum diulang pada patch docs ini.
+- **Nota estimasi dan booking:** pilih layanan, jumlah, dan metode antar; server memvalidasi ulang dan menghitung total sebelum menyimpan pesanan.
+- **Alur WhatsApp:** nota dan pembaruan status dirangkai menjadi pesan yang dapat dibuka pengguna di WhatsApp. Pengiriman dilakukan setelah pengguna menekan tautan.
+- **Pelacakan berkode:** halaman tracking menampilkan tahap dan estimasi terkait pesanan; tautan hasil dapat dibagikan lewat fitur berbagi perangkat atau disalin. Endpoint publik memilih kolom yang diperlukan dan tidak mengembalikan nama, nomor WhatsApp, alamat, atau catatan.
+- **Smart Care:** panduan bahan dan kondisi pakaian dapat memberi pilihan layanan atau mengarahkan pelanggan untuk bertanya kepada pemilik.
+- **Panel mitra:** staf masuk untuk melihat dan memperbarui status pesanan. Jadwal jemput aktif menampilkan penanda “Jemputan hari ini” atau “Terlewat” menurut kalender `Asia/Jakarta`.
+- **Responsif:** komponen dan navigasi disusun untuk layar kecil maupun desktop.
+- **Perlindungan data:** akses Supabase diatur melalui server, validasi payload memakai skema ketat, dan database menggunakan Row-Level Security (RLS). RLS dan konfigurasi produksi harus tetap diuji pada proyek Supabase yang dipakai saat deploy.
 
-## Proses VibeCoding dan human review
+## Alur sistem
 
-Pada `main` `4433e30`, `git log --format="%an"` mencatat **Claude 15**, **Rahmad Tegar Yurianto 6**, dan **Raffa si Engineer 1**. Angka author tidak mengukur baris kode atau pembagian kerja. Tim menyampaikan Claude dan Codex membantu sebagian besar implementasi dan audit; anggota tim melakukan wawancara, riset sumber, review manusia, keputusan aturan, dan pengecekan produksi.
+```text
+Browser (Next.js UI)
+  ├─ booking → API server → validasi Zod + hitung ulang → Supabase
+  ├─ tracking → API server → pilih data publik terbatas → Supabase
+  └─ tautan WhatsApp → pengguna meninjau dan mengirim pesan
 
-| Gejala | Akar masalah | Perbaikan | Bukti |
-|---|---|---|---|
-| Staf dapat logout sendiri dan melihat `bukan-staf` | Tautan `<Link>` ke `/mitra/keluar` dapat ter-prefetch sebagai GET | Server Action `signOut` untuk staf; Route Handler hanya guard sesi non-staf | Temuan review manusia pre-merge |
-| Jarak tampil dengan titik dan ongkir perlu jelas di batas | Angka tidak diformat lokal | `id-ID`, gratis sampai 10 km lalu Rp1.000/km lebih | Tes 10 km, 10,1 km, dan 12 km |
-| Maps, tinggi nota, dan paste kode perlu perbaikan | Maps belum dirender, hero kurang rapat, prefiks kode tak dikenali | Validasi URL Maps, rapikan hero dan normalisasi `Kode booking:` | Commit `2685ad5` dan tes prefiks; bounding-box belum dicek di Preview |
-| Retensi perlu bukti konfigurasi | Janji 30 hari butuh job aktif, bukan hanya teks form | Tim mengecek `cron.job` dan run `succeeded`; command belum dimasukkan | Laporan tim 29 Desember, command tanpa secret masih perlu dilengkapi |
+Panel staf → autentikasi server → API Supabase dengan hak akses yang sesuai
+```
 
-## Tim dan riset usaha
+WhatsApp bukan penyimpanan booking di aplikasi; tautannya menyiapkan pesan agar pengguna dapat mengirimkannya sendiri.
 
-Nama tim **Rafa Jaya**. Raffa Agung Nugroho mewawancarai pemilik pada 18 Desember 2026; Rahmad Tegar Yurianto mencari sumber dan riset kebutuhan. Commit prototipe `2f0e616` tercatat sebagai “Add files via upload” oleh Raffa si Engineer. Nama pemilik dan hubungan personal tidak dimuat di README publik sampai izin publikasi dikonfirmasi. Catatan usaha: [`docs/riset/wawancara.md`](docs/riset/wawancara.md); kontribusi: [`docs/vibe-coding/pembagian-tim.md`](docs/vibe-coding/pembagian-tim.md).
+## Menjalankan secara lokal
 
-Aturan layanan yang disampaikan tim sebagai hasil konfirmasi: setrika saja, Rp4.000/kg, minimum 3 kg, pembulatan 0,1 kg, sekitar 3 jam/kg, order diterima 24 jam, proses 07.00–19.00 WIB; gratis sampai 10 km dari Desa Senden, selanjutnya Rp1.000/km lebih tanpa dikali berat. Tim melaporkan data outlet dan layanan di Supabase produksi `verified` pada 29 Desember.
+Gunakan Node.js 20.9 atau lebih baru.
 
-## Pekerjaan tim yang belum selesai
+```bash
+npm install
+npm run dev
+```
 
-- Konfirmasi izin publikasi nama pemilik dan detail hubungan personal.
-- Tambahkan tiga screenshot nyata dan cek metadata Website repositori GitHub.
-- Catat command cron tanpa secret dan ukur Lighthouse Mobile produksi.
-- Unggah video 3–5 menit, finalisasi Poster PDF (maks 10 MB, 2 QR), lengkapi Surat Pernyataan 4 poin dan konfirmasi hadir Expo UII 7 Januari 2027.
-- Submit Google Form sebelum 31 Desember 2026 pukul 23.00 WIB.
+Buat `.env.local` berdasarkan `.env.example`. Nama environment variable yang digunakan aplikasi:
+
+| Variabel | Kegunaan |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL proyek Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key untuk akses publik terkontrol |
+| `SUPABASE_SECRET_KEY` | Kunci server untuk operasi yang memerlukan hak istimewa |
+| `RATE_LIMIT_SALT` | Salt server untuk identitas rate limit; wajib di production |
+| `NEXT_PUBLIC_SITE_URL` | URL situs untuk metadata, sitemap, dan tautan publik; dapat digantikan URL deployment Vercel |
+
+Jangan masukkan nilai secret ke source control atau variabel berawalan `NEXT_PUBLIC_`. Booking, login staf, dan data outlet memerlukan proyek Supabase yang terkonfigurasi.
+
+Perintah proyek:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run start
+```
+
+## Implementasi VibeCoding dan kendali manusia
+
+Catatan [prompt dan keputusan implementasi](docs/vibe-coding/prompt-log.md) serta [iterasi dan bugfix](docs/vibe-coding/iterasi-dan-bugfix.md) mendokumentasikan penggunaan AI untuk scaffolding, refactoring, debugging, dan audit. Git history dan catatan proyek mencantumkan Claude dan Codex sebagai alat bantu. AI membantu mengeksplorasi serta menerapkan perubahan; keputusan aturan usaha, arsitektur, privasi, dan desain tetap ditinjau anggota tim.
+
+Contoh human-in-the-loop yang tercatat: review pre-merge menemukan risiko logout akibat `<Link>` menuju `/mitra/keluar`; tim mengembalikan tombol Keluar staf ke Server Action `signOut` dan mempertahankan route itu untuk mengakhiri sesi non-staf dari guard server. Payload booking dan tracking divalidasi ulang oleh Zod di server dengan skema ketat, sementara migration menerapkan RLS pada tabel Supabase. Iterasi juga mencatat tes kontrak, pemeriksaan rahasia, serta atribusi lisensi aset dan dependensi. Hasil otomatis diperiksa sebelum perubahan diterima; laporan tes lokal tidak dipakai sebagai klaim uji produksi.
+
+## Tim
+
+**Rahmad Tegar Yurianto** dan **Raffa Agung Nugroho** — SMKN 2 Klaten.
+
+- Nama tim resmi: [lengkapi sebelum submit]
+- Poster PDF: [tautan poster]
+- Video demo YouTube: [URL video]
+
+## Lisensi dan atribusi
+
+Ikon `public/icon.svg` dan `src/app/favicon.ico` dibuat khusus untuk proyek ini. Font lokal Bricolage Grotesque dan Plus Jakarta Sans menggunakan SIL Open Font License 1.1. Lucide menggunakan ISC. Next.js, React, Supabase JS/SSR, Zod, `server-only`, dan Tailwind CSS menyatakan lisensi MIT; TypeScript menyatakan Apache-2.0. Daftar paket langsung dan penggunaan aset tercatat di [`public/ATTRIBUTION.md`](public/ATTRIBUTION.md). Daftar itu bukan inventaris lengkap lisensi dependensi transitif; rujuk berkas lisensi upstream saat versi paket diperbarui.
