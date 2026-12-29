@@ -1,8 +1,15 @@
 import { expect, test } from "vitest";
-import { doneAt, estimateDone, openLabel, workWeek } from "./schedule";
+import { doneAt, estimateDone, isWithinWorkHours, openLabel, workWeek } from "./schedule";
 
 const work = { work_start: "07:00", work_end: "19:00" };
 const at = (s: string) => new Date(`2026-12-${s}+07:00`);
+
+test("deteksi jam setrika dihitung dalam WIB", () => {
+  expect(isWithinWorkHours(at("29T06:59"), work)).toBe(false);
+  expect(isWithinWorkHours(at("29T07:00"), work)).toBe(true);
+  expect(isWithinWorkHours(at("29T18:59"), work)).toBe(true);
+  expect(isWithinWorkHours(at("29T19:00"), work)).toBe(false);
+});
 
 test("order dikerjakan 07.00 sampai 19.00", () => {
   expect(doneAt(at("26T08:00"), 9, work)).toEqual(at("26T17:00"));

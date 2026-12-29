@@ -46,6 +46,12 @@ export function openLabel(now: Date, opening: Opening[]) {
 /** Order diterima kapan saja, tetapi hanya dikerjakan di jam kerja ini setiap hari. */
 export const workWeek = (open: string, close: string): Opening[] => [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open, close }));
 
+export function isWithinWorkHours(now: Date, work: { work_start: string; work_end: string }) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now).map((x) => [x.type, x.value]));
+  const current = Number(parts.hour) * 60 + Number(parts.minute);
+  return current >= minutes(work.work_start) && current < minutes(work.work_end);
+}
+
 export function doneAt(start: Date, hours: number, work: { work_start: string; work_end: string }) {
   return estimateDone(start, hours, workWeek(work.work_start, work.work_end), false);
 }

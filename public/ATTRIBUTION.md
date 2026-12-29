@@ -18,3 +18,5 @@ Tidak ada foto, ilustrasi raster, musik, atau aset web pihak ketiga di folder `p
 | TypeScript (`typescript`, `@types/node`, `@types/react`, `@types/react-dom`) | Bahasa dan deklarasi tipe | Apache-2.0 (TypeScript); MIT (paket types) |
 
 Daftar ini mencakup dependensi langsung yang tercantum di `package.json`, bukan seluruh dependensi transitif. Lisensi dan berkas lisensi paket tetap menjadi sumber utama; periksa ulang saat versi paket berubah.
+
+Tata letak katalog ke aksi, ringkasan biaya, dan akses cek pesanan memakai pola UX e-commerce umum. Tidak ada kode, logo, foto, atau aset merek pihak ketiga yang disalin; bentuk, warna nila, motif lipatan, dan isi halaman dibuat untuk Wiru Setrika.

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Wiru Setrika", description: "Hitung perkiraan biaya setrika sebelum antar di Ngawen, Klaten." },
 };
 
-export const viewport: Viewport = { themeColor: "#342b55" };
+export const viewport: Viewport = { themeColor: "#1F4E86" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

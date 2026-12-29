@@ -23,7 +23,25 @@ export function careAdvice(fabric: Fabric, condition: Condition) {
   return {
     slug: "setrika-kiloan",
     confirm,
-    reason: condition === "payet" ? "Hiasan sensitif panas" : fabric === "halus" ? "Bahan sensitif panas" : fabric === "sprei" ? "Pastikan dulu barang ini kami terima" : "Bisa masuk setrika kiloan",
+    reason: condition === "payet" ? "Hiasan sensitif panas" : fabric === "halus" ? "Bahan sensitif panas" : fabric === "sprei" ? "Pastikan dulu barang ini kami terima" : "Bahan dan kondisinya sesuai untuk layanan kiloan",
     tips: [fabricTip[fabric], conditionTip[condition]].filter((t): t is string => !!t),
   };
+}
+
+/** Stable URL token built only from the choices shown by the local care wizard. */
+export function careCode(fabric: Fabric, condition: Condition): string {
+  return `${fabric}-${condition}`;
+}
+
+/** Convert an allowlisted wizard token into a short, fixed-format booking note. */
+export function careNoteFromCode(code: unknown): string | null {
+  if (typeof code !== "string") return null;
+  const [fabricCode, conditionCode, ...extra] = code.split("-");
+  if (extra.length || !fabrics.some(([value]) => value === fabricCode) || !conditions.some(([value]) => value === conditionCode)) return null;
+  const fabricLabel = fabrics.find(([value]) => value === fabricCode)![1].toLowerCase();
+  const conditionLabel = conditions.find(([value]) => value === conditionCode)![1].toLowerCase();
+  const advice = careAdvice(fabricCode as Fabric, conditionCode as Condition);
+  if (advice.confirm) return null;
+  const tips = advice.tips;
+  return `Dari Cek Bahan: ${fabricLabel}; kondisi ${conditionLabel}${tips.length ? ` — ${tips.join("; ")}` : ""}`;
 }
