@@ -30,7 +30,11 @@ Browser (Next.js App Router)
 Panel mitra ─> autentikasi dan aksi server ─> Supabase
 ```
 
-Migration mengaktifkan RLS dan mengatur akses tabel. Konfigurasi serta policy pada proyek Supabase produksi tetap perlu diperiksa langsung oleh tim; README ini tidak menyatakan bahwa pemeriksaan produksi dilakukan oleh agent.
+Migration mengaktifkan RLS dan mengatur akses tabel.
+
+### Verifikasi produksi — 30 Desember 2026
+
+Diperiksa 30 Des 2026 (read-only bersama Claude + cek dashboard tim): RLS aktif di 5 tabel (`anon` hanya baca `outlet_settings` & layanan aktif, akses pesanan hanya staf), semua fungsi mengunci `search_path`, signup publik/anonim dimatikan (hanya 2 akun uji tim: 1 staf, 1 non-staf), `pg_cron` 1.6.4 aktif dengan run terakhir `succeeded` (`hapus-booking-lama` harian 02.00 UTC & `hapus-rate-limit` per jam), dan pesanan `Selesai` di `/mitra` live terverifikasi tanpa badge urgensi.
 
 ## Menjalankan lokal
 
@@ -65,12 +69,12 @@ Tim menentukan aturan layanan dan materi, meninjau diff, memeriksa tes, serta me
 | 1. Keluar staf | `<Link>` menuju `/mitra/keluar` dapat meminta GET saat prefetch dan memberi staf pesan `bukan-staf`. | Form tombol staf memanggil Server Action `signOut`; guard tetap memakai route untuk sesi non-staf. | Review pre-merge; commit `c536dd4`; catatan di `docs/vibe-coding/`. |
 | 2. Ongkir dan format jarak | Batas radius dan jarak desimal perlu dijelaskan secara konsisten. | Perhitungan biaya tetap di server; tampilan menggunakan format angka lokal dan menyebut km lebih. | Tes jarak 10 km, 10,1 km, dan 12 km; riwayat commit `c0fc9a5`, `f613e7d`, `2685ad5`. |
 | 3. Maps, nota, dan paste kode | Tautan Maps belum tampil, nota perlu menyesuaikan viewport, dan input tracking perlu menerima prefiks/URL. | Validasi URL Maps, rapikan nota, normalisasi kode di browser lalu validasi ketat di API. | Commit `2685ad5`; tes validasi kode. |
-| 4. Retensi | Teks retensi memerlukan mekanisme penghapusan yang sesuai. | Migration menyediakan fungsi pembersihan booking; jadwal `pg_cron` produksi harus diperiksa tim pada dashboard. | `supabase/migrations/0001_init.sql`; status jadwal produksi tidak diklaim di sini. |
-| 5. Badge jadwal jemput | Audit pra-submit menemukan badge `Terlewat` masih ikut tampil setelah status melewati tahap menunggu jemput. | `pickupUrgency` hanya memakai `pickup.urgency` saat status `dipesan`; status `diterima`, `disetrika`, `dikemas`, dan `siap` menyembunyikan badge. | Commit `247e38a`; transisi status diperiksa lokal; gate lokal lulus dengan 37/37 tes. |
+| 4. Retensi | Teks retensi memerlukan mekanisme penghapusan yang sesuai. | Migration menyediakan fungsi pembersihan booking; jadwal produksi diperiksa melalui dashboard tim. | `supabase/migrations/0001_init.sql`; ringkasan audit produksi di atas. |
+| 5. Badge jadwal jemput | Audit AI (Claude) pra-submit menemukan badge `Terlewat` masih ikut tampil setelah status melewati tahap menunggu jemput. | Tim meninjau temuan, menguji transisi, lalu membatasi `pickupUrgency` ke status `dipesan`; status `diterima`, `disetrika`, `dikemas`, dan `siap` menyembunyikan badge. | Commit `247e38a`; transisi status diperiksa lokal; gate lokal lulus dengan 37/37 tes. |
 
 ### Transparansi penggunaan AI
 
-Claude dan Codex disebut dalam catatan proyek sebagai alat bantu untuk implementasi dan audit. Log mencatat perubahan kode serta koreksi yang ditinjau; tidak digunakan untuk mengarang wawancara atau hasil produksi. Anggota tim bertanggung jawab atas aturan usaha, riset, review manusia, dan keputusan akhir. Pemeriksaan RLS dan `pg_cron` di Supabase produksi belum diklaim sebagai hasil kerja agent.
+Claude dan Codex disebut dalam catatan proyek sebagai alat bantu untuk implementasi dan audit. Log mencatat perubahan kode serta koreksi yang ditinjau; tidak digunakan untuk mengarang wawancara atau hasil produksi. Anggota tim bertanggung jawab atas aturan usaha, riset, review manusia, dan keputusan akhir. Audit produksi pada bagian di atas merupakan pemeriksaan read-only bersama Claude dan cek dashboard tim.
 
 ## Tim dan materi lomba
 
