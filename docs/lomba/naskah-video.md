@@ -9,13 +9,13 @@ Target durasi: **4 menit** (3–5 menit). Pembuka menampilkan logo resmi UII dan
 | 00:45–01:15 | Smart Care pilih katun dan kondisi sablon, masukkan berat, tekan “Pakai di nota”. | “Cek bahan memberi saran dari aturan perawatan. Untuk pilihan ini, berat dan catatan bakunya ikut masuk ke nota. Bahan sensitif diarahkan untuk ditanyakan kepada pemilik.” |
 | 01:15–01:55 | Kalkulator 3,3 kg; bandingkan 10 km dengan 10,1 km; tampilkan subtotal, ongkir, total, estimasi. | “Nota menunjukkan rincian sebelum booking. Gratis sampai sepuluh kilometer; lebihnya seribu rupiah per kilometer lebih, tanpa dikali berat. Nilai booking dihitung ulang di server dan berat akhir ditimbang saat diterima.” |
 | 01:55–02:25 | Fixture lokal: simpan booking, tampilkan kode dan pesan nota WhatsApp dengan link tracking. | “Pada fixture lokal, pesanan menghasilkan kode dan ringkasan WhatsApp yang memuat tautan pelacakan. Kode ada setelah tanda pagar, sehingga halaman publik tidak mengirim data pribadi pelanggan.” |
-| 02:25–03:00 | Fixture lokal `/mitra`, majukan status, buka pesan WhatsApp kontekstual. | “Panel staf mengubah status satu tahap. Pesan WhatsApp menyesuaikan status dan cara pengambilan agar kabar yang diterima pelanggan jelas.” |
-| 03:00–03:35 | Tracking `#KODE`, tunjukkan timeline tanpa identitas pelanggan. | “Pelanggan memantau tahap dengan kode. Nama, nomor WhatsApp, alamat, dan catatan tidak ditampilkan di tracking publik.” |
-| 03:35–04:00 | Diff review, hasil test, catatan RLS/cron yang dilaporkan tim, lalu kembali ke identitas tim. | “AI membantu kami membangun dan mengaudit. Kami yang mewawancarai pemilik usaha, menetapkan aturan layanan, meninjau hasil, dan memutuskan apa yang masuk. Hasilnya: 33 tes lulus, data pelanggan dikunci RLS, dan penghapusan otomatis terjadwal sudah berjalan. Terima kasih.” |
+| 02:25–03:05 | Fixture lokal `/mitra`. Cue 3–5 detik: booking `dipesan` dengan jadwal lampau menampilkan badge merah “Terlewat”; majukan status ke `diterima` (atau tampilkan fixture `siap`) dan tunjukkan badge hilang. Lanjutkan dengan pesan WhatsApp kontekstual. | “Audit manusia sebelum rilis menemukan badge terlambat masih terbawa setelah pakaian diterima. Kami membatasi penandanya hanya pada status menunggu jemput; sesudah status maju, badge hilang.” |
+| 03:05–03:35 | Tracking `#KODE`, tunjukkan timeline tanpa identitas pelanggan. | “Pelanggan memantau tahap dengan kode. Nama, nomor WhatsApp, alamat, dan catatan tidak ditampilkan di tracking publik.” |
+| 03:35–04:00 | Diff perubahan badge, output tes lokal, lalu identitas tim. | “Claude dan Codex membantu implementasi serta audit. Kami meninjau hasil, menguji transisi status, dan memutuskan perubahan yang diterima. Suite lokal lulus 37 dari 37 tes. Terima kasih.” |
 
 ## Catatan verifikasi
 
-- Tim melaporkan pengecekan produksi pada 29 Desember 2026: 9/9 rute publik HTTP 200, health `{"ok":true}`, RLS teruji, dan cron aktif dengan run `succeeded`.
-- Unit test 33/33 dan build lokal lulus. Jika menyebut angka, tampilkan output terbaru yang benar-benar diperoleh.
+- Suite lokal terbaru: **37/37 tes pada 8 file**; lint, typecheck, dan build lokal lulus. Tampilkan output terbaru saat merekam.
+- Jangan menyatakan RLS atau `pg_cron` produksi telah diperiksa oleh agent. Tim perlu memverifikasi keduanya langsung di dashboard Supabase.
 - Jangan tampilkan nama pemilik sebelum izin publikasinya dikonfirmasi. Jangan buat booking uji di produksi.
-- Video YouTube final: [Lengkapi oleh tim: URL YouTube final].
+- Video YouTube final: [ISI URL VIDEO YOUTUBE].
