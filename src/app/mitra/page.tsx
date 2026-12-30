@@ -151,7 +151,7 @@ export default async function Mitra({ searchParams }: { searchParams: Promise<{ 
             const meta = statusMeta[r.status];
             const BadgeIcon = meta.Icon;
             const pickup = pickupState(r.pickup_at, renderedAt);
-            const pickupUrgency = r.status === "selesai" || r.status === "dibatalkan" ? null : pickup.urgency;
+            const pickupUrgency = r.status === "dipesan" ? pickup.urgency : null;
             return (
               <li
                 key={r.id}
