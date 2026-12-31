@@ -16,11 +16,20 @@
 
 Wiru Setrika adalah landing page dan sistem operasional digital jasa setrika di Desa Senden, Kecamatan Ngawen, Klaten. Aplikasi menampilkan aturan layanan pada nota estimasi, menerima booking berkode, menyediakan tracking publik terbatas, dan membantu staf mengelola status pesanan.
 
+### Masalah yang dijawab
+
+| Kendala usaha setrika rumahan | Jawaban di Wiru Setrika |
+|---|---|
+| Tarif dan ongkir bisa selisih hitung | Nota Estimasi di depan; server menghitung ulang dengan Zod |
+| Pesanan tercecer di chat | Booking berkode dan Panel Mitra dengan status pesanan |
+| Kain sensitif berisiko salah perlakuan | Smart Care berbasis aturan; kain sensitif dikonfirmasi ke pemilik |
+| Data pelanggan bisa terbuka saat melacak | Lacak pesanan tanpa nama, nomor, atau alamat |
+
 ### Coba dalam 30 detik
 
 1. Buka `/` dan coba Nota Estimasi: khusus setrika tanpa cuci; booking divalidasi dengan Zod dan total dihitung ulang di server.
 2. Buka `/smart-care`: panduan kain bersifat deterministik dan berbasis aturan perawatan, bukan klaim AI generatif.
-3. Buka `/tracking`: coba kode 8 karakter dari `#fragment`; fragment dibaca browser dan data kontak tidak dikembalikan API publik.
+3. Buka `/tracking`: tempel kode 8 karakter dari booking Anda (atau buka tautan `#fragment`); fragment dibaca browser dan data kontak tidak dikembalikan API publik.
 
 Panel `/mitra` dilindungi login staf dan RLS Supabase. Panel dapat dilihat pada video demo atau diuji langsung dalam sesi Expo 7 Januari 2027.
 
@@ -57,10 +66,10 @@ Catatan prompt dan perubahan tersedia di [prompt-log.md](docs/vibe-coding/prompt
 
 ### Transparansi Penggunaan AI
 
-- **Claude (Anthropic):** membantu implementasi dan audit read-only RLS/`pg_cron`; menurut catatan audit dan tim, menemukan bug badge `247e38a` serta membantu mockup/poster.
-- **OpenAI Codex:** membantu scaffolding, refactoring, tes, audit kode, dan dokumentasi; jejak kerja dan keputusan dicatat di log VibeCoding.
-- **Gemini (Google):** digunakan untuk review keselarasan E-GuideBook, video, dan draf poster; bukan penulis utama kode `src/`.
-- **Canva:** tidak dicantumkan sebagai alat yang dipakai karena tidak tercatat pada log proyek yang ditinjau.
+- **Claude (Anthropic):** membantu implementasi, dokumentasi teknis, dan audit read-only RLS/`search_path`/`pg_cron`; menurut catatan audit dan tim, menemukan bug badge yang diperbaiki di `247e38a`, serta membantu tata letak poster dan mockup 4 perangkat.
+- **OpenAI Codex:** membantu scaffolding, refactoring, penyusunan tes otomatis (37/37 pada 8 file), audit kode, dan dokumentasi; jejak kerja dan keputusan dicatat di log VibeCoding.
+- **Gemini (Google):** cek kepatuhan E-GuideBook, review visual video/poster, draf deskripsi YouTube, dan perapian awal tata letak poster; tidak menyunting `src/`.
+- **Canva:** dipakai untuk menyusun dan mengekspor poster A3 (alat desain, bukan penulis kode).
 
 Arsitektur, aturan bisnis, peninjauan akhir, dan keputusan perubahan dipegang Tim Rafa Jaya: **Rahmad Tegar Yurianto** dan **Raffa Agung Nugroho**. AI membantu pekerjaan; tim meninjau hasil dan bertanggung jawab atas materi yang diserahkan.
 
